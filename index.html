@@ -90,16 +90,14 @@ input[type=range],input[type=checkbox]{accent-color:var(--fill-accent)}
 </div>
 <div class="rw">
 <button id="b0" title="Inicio">⏮ Principio</button>
-<button id="bep" title="Mayús + ←">⏪ Evento</button>
+<button id="bep" title="Evento anterior (Mayús + ←)">⏪ Evento</button>
 <button id="bsp" title="←">◀ Paso</button>
 <button id="pp" class="pri" title="Espacio">▶ Reproducir</button>
 <button id="bsn" title="→">Paso ▶</button>
-<button id="ben" title="Mayús + →">Siguiente evento ⏩</button>
-</div>
-<div class="rw" style="margin-top:8px">
-<button id="bfl">Siguiente flanco</button>
-<button id="bbi">Siguiente bit</button>
-<label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="af" checked>Avance rápido en las esperas</label>
+<button id="ben" title="Siguiente evento (Mayús + →)">Evento ⏩</button>
+<button id="bfl" title="Siguiente flanco detectado">Flanco ▶</button>
+<button id="bbi" title="Siguiente bit (se para en el CP B que decide 0 o 1)">Bit ▶</button>
+<label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin-left:6px"><input type="checkbox" id="af" checked>Avance rápido en las esperas</label>
 <label style="display:flex;align-items:center;gap:6px;cursor:pointer" title="La vista acompaña a la línea de lectura. Se desactiva al hacer zoom o desplazar la vista."><input type="checkbox" id="fw" checked>Seguir la línea de lectura</label>
 </div>
 <div class="rw" style="margin-top:12px"><span>Velocidad</span><input type="range" id="sp" min="1" max="11" step="1" value="5" style="flex:1;min-width:120px"><span id="spv" style="min-width:250px"></span></div>
@@ -567,7 +565,7 @@ function panel(){
  const nh=$('nh');nh.textContent='';hist.forEach(e=>{const p=document.createElement('p');p.className='hi';p.textContent=fmtT(e.t)+' · '+e.title;nh.appendChild(p)});
  const e=S.EV[ek];const nc=$('nc');nc.textContent='';const b=document.createElement('b');b.textContent=fmtT(e.t)+' · '+e.title+'. ';nc.appendChild(b);nc.appendChild(document.createTextNode(e.text));
  const nn=$('nn');nn.textContent='';const b2=document.createElement('b');b2.textContent='A continuación: ';nn.appendChild(b2);nn.appendChild(document.createTextNode(e.next));
- if(tiAt(now)){const s2=document.createElement('span');s2.textContent=' (Esta fase es repetitiva: "Siguiente evento" la salta'+(af.checked?' y al reproducir pasa en avance rápido.)':'.)');nn.appendChild(s2)}
+ if(tiAt(now)){const s2=document.createElement('span');s2.textContent=' (Esta fase es repetitiva: "Evento ⏩" la salta'+(af.checked?' y al reproducir pasa en avance rápido.)':'.)');nn.appendChild(s2)}
 }
 function frame(ts){
  if(last!==null&&play){const dt=Math.min(ts-last,100)/1000,ti=af.checked?tiAt(now):null;
