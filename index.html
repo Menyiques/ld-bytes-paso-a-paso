@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LD-BYTES paso a paso · ZX Spectrum</title>
+<style>
+:root{--text-primary:#1f1f1f;--text-secondary:#5f5f5f;--text-muted:#8a8a8a;--text-accent:#185FA5;--text-danger:#A32D2D;--bg-page:#fafaf8;--bg-card:#ffffff;--bg-neutral:#efefec;--bg-accent:#E6F1FB;--border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.25);--border-accent:#85B7EB;--fill-accent:#378ADD;--radius:8px;--font-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-mono:ui-monospace,"Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace}
+@media (prefers-color-scheme:dark){:root{--text-primary:#ececec;--text-secondary:#a8a8a8;--text-muted:#7a7a7a;--text-accent:#85B7EB;--text-danger:#F09595;--bg-page:#1a1a1a;--bg-card:#222222;--bg-neutral:#2c2c2c;--bg-accent:#0C447C;--border:rgba(255,255,255,.1);--border-strong:rgba(255,255,255,.25);--border-accent:#378ADD;--fill-accent:#378ADD}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg-page);color:var(--text-primary);font-family:var(--font-sans);line-height:1.5;overflow:hidden}
+#app{display:grid;grid-template-rows:max(20vh,215px) minmax(0,1fr);height:100vh}
+#top{border-bottom:0.5px solid var(--border);padding:4px 8px 4px;min-height:0;background:var(--bg-card);display:grid;grid-template-rows:minmax(0,1fr) 18px}
+#cv{width:100%;height:100%;display:block;min-height:0}
+#sb{position:relative;height:14px;margin-top:4px;border-radius:7px;background:var(--bg-neutral);cursor:pointer;touch-action:none}
+#sbmap{position:absolute;left:0;right:0;top:4px;bottom:4px;border-radius:3px;overflow:hidden;pointer-events:none}
+#sbmap div{position:absolute;top:0;bottom:0}
+#sbnow{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--text-accent);pointer-events:none}
+#sbth{position:absolute;top:0;bottom:0;min-width:10px;border:1.5px solid var(--text-accent);border-radius:7px;background:rgba(55,138,221,.18);cursor:grab}
+#sbth:active{cursor:grabbing}
+#bot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:0}
+#lf{overflow:auto;padding:14px 22px 28px;min-height:0}
+#rt{display:flex;flex-direction:column;min-height:0;border-left:0.5px solid var(--border);background:var(--bg-card)}
+#rt h2{padding:12px 18px 6px;margin:0}
+#cd{flex:1;overflow:auto;position:relative;padding:0 10px 24px 10px;min-height:0}
+h1{font-size:18px;font-weight:500;margin:0 0 2px}
+h2{font-size:15px;font-weight:500;margin:0 0 8px}
+.sub{color:var(--text-secondary);font-size:13px;margin:0 0 10px}
+button{font:inherit;font-size:13px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 11px;cursor:pointer;white-space:nowrap}
+button:hover{background:var(--bg-neutral)}
+button:active{transform:scale(.98)}
+button.pri{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+input[type=text]{font-family:var(--font-mono);font-size:13px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 8px}
+input[type=range],input[type=checkbox]{accent-color:var(--fill-accent)}
+.rw{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--text-secondary)}
+.mn{font-family:var(--font-mono)}
+.rg{display:inline-flex;gap:3px}
+.rg span{width:22px;height:26px;display:flex;align-items:center;justify-content:center;border:0.5px solid var(--border-strong);border-radius:4px;font-family:var(--font-mono);font-size:13px;color:var(--text-primary)}
+.rg span.mk{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.rg span.em{color:var(--text-muted)}
+.chip{font-family:var(--font-mono);font-size:13px;padding:3px 8px;border-radius:var(--radius);background:var(--bg-neutral);color:var(--text-primary)}
+.chip b{font-weight:500;color:var(--text-secondary);margin-right:5px}
+.cl{display:grid;grid-template-columns:46px 92px 150px 46px minmax(0,1fr);font-family:var(--font-mono);font-size:13px;line-height:19px;padding:0 8px;border-radius:4px;color:var(--text-primary)}
+.cl .ad{color:var(--text-muted)}
+.cl .lb{color:var(--text-secondary)}
+.cl .tt{text-align:right;color:var(--text-muted);padding-right:14px}
+.cl .cm{color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl.lab{margin-top:7px}
+.cl.on{background:var(--bg-accent);color:var(--text-accent)}
+.cl.on .ad,.cl.on .lb,.cl.on .tt,.cl.on .cm{color:var(--text-accent)}
+.card{border:0.5px solid var(--border);border-radius:12px;background:var(--bg-card);padding:14px 16px}
+#nar .hi{font-size:13px;color:var(--text-muted);margin:0 0 2px}
+#nar .cur{font-size:15px;margin:8px 0 4px}
+#nar .cur b{font-weight:500}
+#nar .nx{font-size:14px;color:var(--text-secondary);margin:8px 0 0;padding-top:8px;border-top:0.5px solid var(--border)}
+#nar .nx b{font-weight:500;color:var(--text-primary)}
+.legend{margin-top:22px;padding-top:14px;border-top:0.5px solid var(--border);font-size:13px;color:var(--text-secondary);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 24px}
+.legend p{margin:0}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:6px}
+#spv.fast{color:var(--text-accent)}
+@media (max-width:900px){body{overflow:auto}#app{height:auto;grid-template-rows:210px auto}#bot{grid-template-columns:minmax(0,1fr)}#lf{overflow:visible}#rt{border-left:none;border-top:0.5px solid var(--border)}#cd{max-height:60vh}}
+</style>
+</head>
+<body>
+<div id="ctx" style="position:fixed;display:none;z-index:20;min-width:230px;background:var(--bg-card);border:0.5px solid var(--border-strong);border-radius:10px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:13px"></div>
+<div id="app">
+<div id="top"><canvas id="cv"></canvas><div id="sb" title="Arrastra para moverte por la cinta · clic para saltar"><div id="sbmap"></div><div id="sbth"></div><div id="sbnow"></div></div></div>
+<div id="bot">
+<div id="lf">
+<h1>LD-BYTES paso a paso <span id="visits" style="display:none;font-size:12px;font-weight:400;color:var(--text-muted);margin-left:10px"></span></h1>
+<p class="sub">La rutina de carga de la ROM del ZX Spectrum 48K (0556h): silencio, 5 s de tono guía, sincronismo, flag, tus bytes y el byte de control, instrucción a instrucción.</p>
+<div id="ex" style="font-size:15px;line-height:1.5;min-height:48px;margin:6px 0 2px;color:var(--text-primary)"></div>
+<div id="bits" style="font-family:var(--font-mono);font-size:13px;line-height:1.5;white-space:pre;background:var(--bg-neutral);border-radius:8px;padding:8px 12px;margin:6px 0 8px;min-height:76px;visibility:hidden;overflow-x:auto;color:var(--text-primary)"></div>
+<div id="rs1" style="font-size:13px;min-height:20px;margin:0 0 10px;color:var(--text-secondary)"></div>
+<div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">Registros antes de ejecutar la instrucción resaltada</div>
+<div id="regs" class="rw" style="gap:6px;margin-bottom:12px"></div>
+<div class="rw" style="margin-bottom:4px"><span style="min-width:80px">Registro L</span><span class="rg" id="lr"></span><span id="lc"></span></div>
+<div class="rw" style="justify-content:space-between;margin-top:12px"><span id="bt">Cronómetro B</span><span id="bv" class="mn" style="color:var(--text-primary)"></span></div>
+<div style="position:relative;height:10px;background:var(--bg-neutral);border-radius:4px;margin-top:6px">
+<div id="bf" style="position:absolute;left:0;top:0;bottom:0;width:0;background:var(--fill-accent);border-radius:4px"></div>
+<div id="m1" style="position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text-muted)"></div>
+<div id="m2" style="position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text-danger)"></div>
+</div>
+<div class="rw" style="position:relative;height:18px;margin:4px 0 16px">
+<span class="mn" style="position:absolute;left:0">00h</span>
+<span id="l1" class="mn" style="position:absolute;transform:translateX(-50%);color:var(--text-muted)"></span>
+<span id="l2" style="position:absolute;transform:translateX(-50%);color:var(--text-danger)"></span>
+<span class="mn" style="position:absolute;right:0">FFh</span>
+</div>
+<div class="rw">
+<button id="b0" title="Inicio">⏮ Principio</button>
+<button id="bep" title="Mayús + ←">⏪ Evento</button>
+<button id="bsp" title="←">◀ Paso</button>
+<button id="pp" class="pri" title="Espacio">▶ Reproducir</button>
+<button id="bsn" title="→">Paso ▶</button>
+<button id="ben" title="Mayús + →">Siguiente evento ⏩</button>
+</div>
+<div class="rw" style="margin-top:8px">
+<button id="bfl">Siguiente flanco</button>
+<button id="bbi">Siguiente bit</button>
+<label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="af" checked>Avance rápido en las esperas</label>
+<label style="display:flex;align-items:center;gap:6px;cursor:pointer" title="La vista acompaña a la línea de lectura. Se desactiva al hacer zoom o desplazar la vista."><input type="checkbox" id="fw" checked>Seguir la línea de lectura</label>
+</div>
+<div class="rw" style="margin-top:12px"><span>Velocidad</span><input type="range" id="sp" min="1" max="11" step="1" value="5" style="flex:1;min-width:120px"><span id="spv" style="min-width:250px"></span></div>
+<div class="rw" style="margin-top:12px"><span>Bytes a enviar</span><input type="text" id="hx" value="A5 %00001111" style="width:220px"><button id="go">Enviar</button><span style="font-size:12px">hex (A5, $A5, A5h) o binario (%10100101), hasta 8</span></div>
+<div id="er" style="font-size:13px;color:var(--text-danger);min-height:18px;margin-top:4px"></div>
+<div style="font-size:13px;color:var(--text-secondary);margin:4px 0 4px">Bloque en la cinta y cálculo del byte de control</div>
+<div id="ckp" style="font-family:var(--font-mono);font-size:13px;line-height:1.55;white-space:pre;background:var(--bg-neutral);border-radius:8px;padding:8px 12px;overflow-x:auto"></div>
+<div style="font-size:12px;color:var(--text-muted);margin:4px 0 10px">Al grabar, el byte de control es el XOR del flag y de todos los datos. Al cargar, H acumula el XOR de todo, control incluido, y tiene que acabar en 00h. La fila resaltada es el byte que está llegando.</div>
+<div class="rw" style="margin-top:6px"><span style="color:var(--text-primary)">Acciones en la cinta</span><span style="font-size:12px">clic derecho sobre la onda para insertar una pulsación de SPACE o parar el casete</span></div>
+<div class="rw" style="margin-top:6px"><span>Duración de cada pulsación de SPACE</span><input type="text" id="sdur" value="0,2" style="width:60px"><span>s</span></div>
+<div id="intl" style="margin:8px 0 12px;font-size:13px"></div>
+<div class="rw" style="margin-top:4px"><span>Bytes guardados en memoria</span><span id="by" class="mn" style="color:var(--text-primary)"></span></div>
+<div id="nar" class="card" style="margin-top:16px">
+<h2>Qué está pasando</h2>
+<div id="nh"></div>
+<div class="cur" id="nc"></div>
+<div class="nx" id="nn"></div>
+</div>
+<div class="legend">
+<p><span class="sw" style="background:rgba(128,128,128,.35)"></span>Zona gris: espera fija LD-DELAY (~358 T), sin mirar la señal.</p>
+<p><span class="sw" style="background:var(--text-secondary)"></span>Rayitas: cada <span class="mn">IN A,(FEh)</span> de LD-SAMPLE (una cada 59 T).</p>
+<p><span class="sw" style="background:var(--fill-accent);border-radius:50%"></span>Punto y línea azul: muestra en la que se detectó el flanco.</p>
+<p>Por qué <span class="mn">IN A,(FEh)</span> da BFh en silencio: lee el byte completo de la ULA. Bits 0-4 = teclas (1 = sin pulsar), bits 5 y 7 sin uso (siempre 1) y bit 6 = EAR (0 en silencio; con señal alta da FFh). En un 48K Issue 2 el EAR se lee 1 en silencio; a la rutina le da igual porque solo busca cambios.</p>
+<p>Colores de la onda y del minimapa: <span class="sw" style="background:var(--border-strong)"></span>silencio, <span class="sw" style="background:#BA7517"></span>tono guía, <span class="sw" style="background:#D4537E"></span>sincronismo, <span class="sw" style="background:#7F77DD"></span>datos (flag + bytes + control).</p>
+<p>Barra bajo la cinta: minimapa de toda la cinta. El recuadro azul es la parte visible y la raya azul, la línea de lectura. Arrastra el recuadro o haz clic en la barra para mover la vista; la simulación no se mueve. Si dejas de seguir la lectura y la línea sale de la vista, se indica con un recuadro en el borde; los botones de paso y de evento vuelven a mostrarla, y la casilla «Seguir la línea de lectura» o el doble clic la recentran.</p>
+<p><span class="sw" style="background:#888"></span><span class="sw" style="background:#D4537E"></span>Corchetes del tono guía y del sincronismo, con el valor final de B.</p>
+<p>Encima de la onda, en los datos: una fila de corchetes con cada bit (<span style="color:#1D9E75">0</span> / <span style="color:#D85A30">1</span>) y, encima, otra con cada byte (flag, datos y control) y su valor. Salen de la señal grabada, así que se ven también en la parte que aún no se ha leído (más tenue).</p>
+<p><span class="sw" style="background:#1D9E75"></span><span class="sw" style="background:#D85A30"></span>Debajo de la onda: lo que mide la rutina en cada bit (0 o 1 y valor final de B).</p>
+<p><span class="sw" style="background:#C8322B"></span><span class="sw" style="background:#2FB5C8"></span><span class="sw" style="background:#1F4FD0"></span><span class="sw" style="background:#E3CF2A"></span>Franja inferior: color del borde. Debajo, la regla de tiempo en segundos desde el inicio.</p>
+<p>Ratón sobre la cinta: la rueda hace zoom alrededor del puntero (de 1 a 20.000 T por píxel) sin mover la simulación; arrastrar o Mayús + rueda desplazan la vista; clic lleva la línea de lectura a ese punto; doble clic vuelve al zoom normal (16 T por píxel) y a seguir la lectura. La regla se adapta al zoom.</p>
+<p>Por qué a veces se acelera: con "Avance rápido en las esperas" activado, las fases repetitivas (silencio, LD-WAIT, los 256 ciclos de tono guía y la búsqueda del sincronismo) pasan en unos 2,5 s cada una y frenan justo antes del siguiente cambio. Mientras ocurre, el indicador de velocidad se pone en azul. Desactiva la casilla para verlo todo a la velocidad elegida.</p>
+<p>Clic derecho sobre la onda: pulsar SPACE (BREAK) o parar el casete en ese punto. La simulación se recalcula: según la fase verás BREAK, un timeout con R Tape loading error, o la rutina esperando tono guía indefinidamente. Una pulsación durante LD-WAIT puede pasar desapercibida, porque en esa espera no se lee el teclado.</p>
+<p>Atajos: <span class="mn">espacio</span> reproduce o pausa, <span class="mn">← →</span> paso a paso, <span class="mn">Mayús + ← →</span> eventos, <span class="mn">Inicio</span> vuelve al principio.</p>
+<p>La cinta: 1 s de silencio, 8063 pulsos de tono guía (5 s, la longitud que la ROM usa en las cabeceras), sincronismo 667 + 735 T, flag FFh, tus bytes y el byte de control (paridad).</p>
+<p>Llamada simulada: IX = 8000h, DE = número de bytes, A = FFh, carry = 1 (LOAD). Se ejecutan las instrucciones reales con sus T-states; no se simula la contención de memoria.</p>
+</div>
+</div>
+<div id="rt"><h2>ROM 48K · 0556h–0604h · LD-BYTES comentada</h2><div id="cd"></div></div>
+</div>
+</div>
+<script>
+/*SIM-START*/
+const SIL=3500000,PILOT=8063,CAP=3800000,FAST=1200000;
+const Rt=new Uint32Array(CAP),Rpc=new Uint8Array(CAP),RA=new Uint8Array(CAP),RB=new Uint8Array(CAP),RC=new Uint8Array(CAP),RD=new Uint8Array(CAP),RE=new Uint8Array(CAP),RH=new Uint8Array(CAP),RL=new Uint8Array(CAP),RX=new Uint16Array(CAP),RF=new Uint8Array(CAP),RN=new Uint8Array(CAP),RM=new Uint8Array(CAP);
+const h2=v=>(v&255).toString(16).toUpperCase().padStart(2,'0'),h4=v=>(v&65535).toString(16).toUpperCase().padStart(4,'0'),b8=v=>(v&255).toString(2).padStart(8,'0');
+const P=[
+['0556','LD-BYTES','INC D','4','Z = 0: marca "flag aún no comprobado"'],['0557','',"EX AF,AF'",'4',"AF' = flag esperado + carry (LOAD)"],['0558','','DEC D','4','restaura D'],['0559','','DI','4','sin interrupciones durante la carga'],['055A','','LD A,0Fh','7','borde blanco, MIC desactivado'],['055C','','OUT (FEh),A','11','pone el borde blanco'],['055E','','LD HL,053Fh','10','dirección de SA/LD-RET'],['0561','','PUSH HL','11','el RET final irá a SA/LD-RET'],['0562','','IN A,(FEh)','11','lee teclas + EAR'],['0564','','RRA','4','EAR: bit 6 → bit 5'],['0565','','AND 20h','7','solo el nivel de EAR'],['0567','','OR 02h','7','+ color rojo'],['0569','','LD C,A','4','C = nivel esperado + color'],['056A','','CP A','4','Z = 1 para no salir en LD-BREAK'],
+['056B','LD-BREAK','RET NZ','11/5','sale solo si se pulsó BREAK'],['056C','LD-START','CALL LD-EDGE-1','17','busca un flanco cualquiera'],['056F','','JR NC,LD-BREAK','12/7','sin flanco (timeout): reintenta'],['0571','','LD HL,0415h','10','espera de ~1 segundo'],['0574','LD-WAIT','DJNZ LD-WAIT','13/8','256 vueltas por cada HL'],['0576','','DEC HL','6','cuenta atrás'],['0577','','LD A,H','4',''],['0578','','OR L','4','¿HL = 0?'],['0579','','JR NZ,LD-WAIT','12/7','sigue esperando'],['057B','','CALL LD-EDGE-2','17','¿sigue habiendo señal?'],['057E','','JR NC,LD-BREAK','12/7','no: vuelve a empezar'],
+['0580','LD-LEADER','LD B,9Ch','7','cronómetro para un ciclo de guía'],['0582','','CALL LD-EDGE-2','17','mide un ciclo completo'],['0585','','JR NC,LD-BREAK','12/7','timeout: vuelve a empezar'],['0587','','LD A,C6h','7','duración mínima válida'],['0589','','CP B','4','carry = 1 si B > C6h'],['058A','','JR NC,LD-START','12/7','ciclo corto: no es tono guía'],['058C','','INC H','4','cuenta ciclos buenos'],['058D','','JR NZ,LD-LEADER','12/7','hasta 256 seguidos'],
+['058F','LD-SYNC','LD B,C9h','7','cronómetro para un semiciclo'],['0591','','CALL LD-EDGE-1','17','mide medio ciclo'],['0594','','JR NC,LD-BREAK','12/7','timeout: vuelve a empezar'],['0596','','LD A,B','4',''],['0597','','CP D4h','7','carry = 1 si B < D4h (corto)'],['0599','','JR NC,LD-SYNC','12/7','largo: sigue siendo tono guía'],['059B','','CALL LD-EDGE-1','17','consume el 2º pulso de sync'],['059E','','RET NC','11/5','timeout: error'],['059F','','LD A,C','4',''],['05A0','','XOR 03h','7','rayas azul/amarillo'],['05A2','','LD C,A','4',''],['05A3','','LD H,00h','7','paridad = 0'],['05A5','','LD B,B0h','7','cronómetro del primer bit'],['05A7','','JR LD-MARKER','12','a por el byte de flag'],
+['05A9','LD-LOOP',"EX AF,AF'",'4','recupera los flags de control'],['05AA','','JR NZ,LD-FLAG','12/7','Z = 0: este byte es el flag'],['05AC','','JR NC,LD-VERIFY','12/7','carry = 0: modo VERIFY'],['05AE','','LD (IX+0),L','19','LOAD: guarda el byte'],['05B1','','JR LD-NEXT','12',''],
+['05B3','LD-FLAG','RL C','8','aparca el carry en C'],['05B5','','XOR L','4','¿flag recibido = esperado?'],['05B6','','RET NZ','11/5','no: error'],['05B7','','LD A,C','4',''],['05B8','','RRA','4','recupera el carry'],['05B9','','LD C,A','4',''],['05BA','','INC DE','6','el flag no cuenta como dato'],['05BB','','JR LD-DEC','12',''],
+['05BD','LD-VERIFY','LD A,(IX+0)','19','VERIFY: lee la memoria'],['05C0','','XOR L','4','¿coincide?'],['05C1','','RET NZ','11/5','no: error'],['05C2','LD-NEXT','INC IX','10','siguiente dirección'],['05C4','LD-DEC','DEC DE','6','un byte menos'],['05C5','',"EX AF,AF'",'4','guarda los flags de control'],['05C6','','LD B,B2h','7','compensa el tiempo de LD-LOOP'],
+['05C8','LD-MARKER','LD L,01h','7','bit marcador'],['05CA','LD-8-BITS','CALL LD-EDGE-2','17','mide un ciclo = un bit'],['05CD','','RET NC','11/5','timeout o BREAK: error'],['05CE','','LD A,CBh','7','umbral entre 0 y 1'],['05D0','','CP B','4','carry = 1 si B > CBh (bit 1)'],['05D1','','RL L','8','mete el bit por la derecha'],['05D3','','LD B,B0h','7','cronómetro del siguiente bit'],['05D5','','JP NC,LD-8-BITS','10','hasta que salga el marcador'],['05D8','','LD A,H','4',''],['05D9','','XOR L','4','acumula la paridad'],['05DA','','LD H,A','4',''],['05DB','','LD A,D','4',''],['05DC','','OR E','4','¿DE = 0?'],['05DD','','JR NZ,LD-LOOP','12/7','quedan bytes: procesa este'],['05DF','','LD A,H','4',''],['05E0','','CP 01h','7','carry = 1 si H = 0 (paridad OK)'],['05E2','','RET','10','a SA/LD-RET'],
+['05E3','LD-EDGE-2','CALL LD-EDGE-1','17','primer flanco del ciclo'],['05E6','','RET NC','11/5','timeout o BREAK'],['05E7','LD-EDGE-1','LD A,16h','7','22 vueltas de espera'],['05E9','LD-DELAY','DEC A','4','espera fija ~358 T'],['05EA','','JR NZ,LD-DELAY','12/7',''],['05EC','','AND A','4','carry = 0'],['05ED','LD-SAMPLE','INC B','4','cronómetro + 1'],['05EE','','RET Z','11/5','B dio la vuelta: timeout'],['05EF','','LD A,7Fh','7','semifila SPACE…B'],['05F1','','IN A,(FEh)','11','lee teclas + EAR'],['05F3','','RRA','4','SPACE → carry, EAR → bit 5'],['05F4','','RET NC','11/5','SPACE pulsado: BREAK'],['05F5','','XOR C','4','¿EAR distinto del esperado?'],['05F6','','AND 20h','7','solo el bit 5'],['05F8','','JR Z,LD-SAMPLE','12/7','igual: otra vuelta (59 T)'],['05FA','','LD A,C','4','flanco detectado'],['05FB','','CPL','4','invierte nivel esperado y color'],['05FC','','LD C,A','4',''],['05FD','','AND 07h','7','solo el color'],['05FF','','OR 08h','7','MIC desactivado'],['0601','','OUT (FEh),A','11','cambia el borde: la raya'],['0603','','SCF','4','carry = 1: flanco OK'],['0604','','RET','10','']];
+function simulate(data,ints){ints=ints||{space:[],stop:null};
+ const flag=0xFF;let ck=flag;data.forEach(b=>{ck^=b});
+ const all=[flag,...data,ck];
+ const pulses=[];for(let i=0;i<PILOT;i++)pulses.push(2168);pulses.push(667,735);
+ all.forEach(b=>{for(let i=7;i>=0;i--){const w=((b>>i)&1)?1710:855;pulses.push(w,w)}});
+ const E=[SIL];{let t=SIL;for(const p of pulses){t+=p;E.push(t)}}
+ const tP1=SIL+PILOT*2168,tS1=tP1+667+735,tEnd=E[E.length-1];
+ const SEG=[[0,SIL,'sil'],[SIL,tP1,'pil'],[tP1,tS1,'syn'],[tS1,tEnd,'dat'],[tEnd,1e12,'sil']];
+ const BC=[],YC=[];{let t=tS1;all.forEach((b,i)=>{const y0=t;for(let j=7;j>=0;j--){const bit=(b>>j)&1,w=bit?1710:855;BC.push({t0:t,t1:t+2*w,bit});t+=2*w}YC.push({t0:y0,t1:t,v:b,name:i===0?'flag':i===all.length-1?'control':'dato '+i})})}
+ const spaceAt=t=>{for(const q of ints.space)if(t>=q.t&&t<q.t+q.dur)return true;return false};
+ if(ints.stop!=null){const ts=ints.stop;let k=0;while(k<E.length&&E[k]<=ts)k++;const lvl=k&1;E.length=k;if(lvl)E.push(ts);
+  const NS=[];for(const sg of SEG){if(sg[0]>=ts)continue;NS.push([sg[0],Math.min(sg[1],ts),sg[2]])}NS.push([ts,1e12,'stp']);SEG.length=0;NS.forEach(x=>SEG.push(x));
+  for(let i=BC.length-1;i>=0;i--)if(BC[i].t1>ts)BC.splice(i,1);for(let i=YC.length-1;i>=0;i--)if(YC[i].t1>ts)YC.splice(i,1)}
+ let ei=0;const lvp=t=>{while(ei<E.length&&E[ei]<=t)ei++;return ei&1};
+ const s={A:0xFF,B:0,C:0,D:(data.length>>8)&255,E:data.length&255,H:0,L:0,IX:0x8000,Z:0,Cy:1,A2:0,Z2:0,Cy2:0,n:0};
+ const st=[],EV=[],SM=[],DT=[],D=[],BO=[{t:0,c:7}],MS=[],ST=[];
+ let pc=0,tc=0,md=0,N=0,d0=0,lastIn=0,lastDet=0,prevDet=0,timeouts=0,byteIdx=0,stored=0,done=null,lastHalfB=0;
+ const f={firstIn:-1};
+ const ev=(title,text,next)=>EV.push({t:tc,i:N-1,title,text,next});
+ EV.push({t:0,i:0,title:'Llamada a LD-BYTES (0556h)',text:'El programa llama con IX = 8000h (destino), DE = '+data.length+' (bytes de datos), A = FFh (el flag esperado) y carry = 1 (LOAD, no VERIFY).',next:"Guarda A y el carry en AF', desactiva las interrupciones, pone el borde blanco y mira el nivel actual de EAR."});
+ while(N<CAP){
+  Rt[N]=tc;Rpc[N]=pc;RA[N]=s.A;RB[N]=s.B;RC[N]=s.C;RD[N]=s.D;RE[N]=s.E;RH[N]=s.H;RL[N]=s.L;RX[N]=s.IX;RF[N]=s.Z|(s.Cy<<1);RN[N]=s.n;RM[N]=md;N++;
+  let T=4,np=pc+1;
+  switch(pc){
+   case 0:s.D=(s.D+1)&255;s.Z=s.D?0:1;break;
+   case 1:case 47:case 65:{const a=s.A,z=s.Z,c=s.Cy;s.A=s.A2;s.Z=s.Z2;s.Cy=s.Cy2;s.A2=a;s.Z2=z;s.Cy2=c;break}
+   case 2:s.D=(s.D-1)&255;s.Z=s.D?0:1;break;
+   case 3:break;
+   case 4:s.A=0x0F;T=7;break;
+   case 5:case 104:BO.push({t:tc,c:s.A&7});T=11;break;
+   case 6:s.H=0x05;s.L=0x3F;T=10;break;
+   case 7:st.push(900);T=11;break;
+   case 8:s.A=lvp(tc+8)?0xFF:0xBF;if(spaceAt(tc+8))s.A&=0xFE;T=11;break;
+   case 9:case 56:case 94:{const nc=s.A&1;s.A=(s.A>>1)|(s.Cy<<7);s.Cy=nc;break}
+   case 10:case 97:s.A&=0x20;s.Cy=0;s.Z=s.A?0:1;T=7;break;
+   case 11:s.A|=0x02;s.Cy=0;s.Z=s.A?0:1;T=7;break;
+   case 12:case 43:case 57:case 101:s.C=s.A;break;
+   case 13:s.Z=1;s.Cy=0;break;
+   case 14:case 54:case 62:
+    if(pc===14&&!f.e1){f.e1=1;ev('Preparación terminada','C = '+h2(s.C)+'h: el bit 5 guarda el nivel actual de EAR ('+(((s.C>>5)&1)?'alto':'bajo')+') y los bits 0-2 el color rojo de las rayas. En la pila ha quedado SA/LD-RET para la salida.','LD-START llama a LD-EDGE-1 para buscar un flanco. Ahora mismo la cinta está en silencio.')}
+    if(!s.Z){np=st.pop();T=11}else T=5;break;
+   case 15:md=0;st.push(16);np=86;T=17;break;
+   case 16:case 24:case 27:case 35:if(!s.Cy){np=14;T=12}else T=7;break;
+   case 17:md=2;f.tWait=tc;if(!f.e17){f.e17=1;ev('Empieza la espera de 1 s (LD-WAIT)','HL = 0415h (1045 vueltas) × 256 vueltas de DJNZ: 1045 × 3.349 T ≈ 3.499.700 T, que a 3,5 MHz son 0,9999 s. Es una espera por ciclos de CPU: sin IN ni OUT, así que no se mira la cinta y el borde se queda del último color (cian).','Mientras tanto el tono guía sigue sonando sin que nadie lo mire. Al terminar, HL = 0000h y LD-EDGE-2 comprobará que sigue habiendo señal.')}s.H=0x04;s.L=0x15;T=10;break;
+   case 18:s.B=(s.B-1)&255;if(s.B){np=18;T=13}else T=8;break;
+   case 19:{const hl=(((s.H<<8)|s.L)-1)&65535;s.H=hl>>8;s.L=hl&255;T=6;break}
+   case 20:case 75:case 81:s.A=s.H;break;
+   case 21:s.A|=s.L;s.Cy=0;s.Z=s.A?0:1;break;
+   case 22:if(!s.Z){np=18;T=12}else{T=7;if(!f.e4){f.e4=1;f.tE4=tc;ev('Fin de la espera de 1 s','HL ha llegado a 0000h tras '+(tc-f.tWait).toLocaleString('es-ES')+' T ('+((tc-f.tWait)/3500000).toLocaleString('es-ES',{maximumFractionDigits:4})+' s), algo menos de 3.499.700 T porque la primera vuelta de DJNZ parte del valor que tenía B al detectar el flanco. Durante la espera han pasado unos '+Math.round((tc-f.tWait)/4336)+' ciclos de tono guía sin mirarlos. Como H vale 00h, servirá de contador de ciclos.','LD-EDGE-2 comprueba que sigue habiendo señal y después LD-LEADER empieza a medir ciclos completos.')}}break;
+   case 23:st.push(24);np=84;T=17;break;
+   case 25:md=3;if(!f.e5){f.e5=1;f.tE5=tc;ev('Empieza LD-LEADER','Cada ciclo completo del tono guía se mide con B empezando en 9Ch. Es válido si B acaba por encima de C6h sin llegar a dar la vuelta.','Necesita 256 ciclos válidos seguidos: INC H cuenta de 00h a FFh. Un ciclo corto la devuelve a LD-START.')}prevDet=lastDet;s.B=0x9C;T=7;break;
+   case 26:st.push(27);np=84;T=17;break;
+   case 28:s.A=0xC6;T=7;break;
+   case 29:case 71:s.Cy=s.A<s.B?1:0;s.Z=s.A===s.B?1:0;if(pc===29){MS.push({tc,t0:prevDet,t1:lastDet,k:'g',B:s.B});prevDet=lastDet}break;
+   case 30:if(!s.Cy){np=15;T=12;ev('Ciclo demasiado corto','B = '+h2(s.B)+'h ≤ C6h: eso no parece tono guía.','Vuelve a LD-START: buscará otro flanco y repetirá la espera de 1 s.')}else T=7;break;
+   case 31:s.H=(s.H+1)&255;s.Z=s.H?0:1;break;
+   case 32:if(!s.Z){np=25;T=12}else{T=7;f.tE6=tc;ev('Tono guía confirmado','256 ciclos válidos seguidos (~0,3 s). La señal es buena, aunque al tono guía todavía le quedan unos 3,7 s.','LD-SYNC mide semiciclos sueltos (B desde C9h) hasta encontrar uno corto: si B acaba por debajo de D4h, es el primer pulso de sincronismo.')}break;
+   case 33:md=4;if(!f.tSync)f.tSync=tc;prevDet=lastDet;s.B=0xC9;T=7;break;
+   case 34:st.push(35);np=86;T=17;break;
+   case 36:s.A=s.B;break;
+   case 37:s.Cy=s.A<0xD4?1:0;s.Z=s.A===0xD4?1:0;T=7;MS.push({tc,t0:prevDet,t1:lastDet,k:s.Cy?'s':'h',B:s.A});prevDet=lastDet;if(!s.Cy)lastHalfB=s.A;break;
+   case 38:if(!s.Cy){np=33;T=12}else{T=7;f.tE7=tc;ev('Primer pulso de sincronismo','Semiciclo corto: B = '+h2(s.A)+'h < D4h. Es el pulso de 667 T; los semiciclos del tono guía acaban en torno a '+h2(lastHalfB)+'h.','Otra llamada a LD-EDGE-1 consume el segundo pulso de sincronismo (735 T) sin medirlo.')}break;
+   case 39:st.push(40);np=86;T=17;break;
+   case 40:case 69:case 85:case 95:
+    if(pc===95&&!s.Cy&&!f.brk){f.brk=1;ev('BREAK detectado','LD-SAMPLE ha leído SPACE pulsado: el bit 0 vale 0, RRA lo ha pasado al carry y RET NC sale con carry = 0 (y Z = 0).','La salida se propaga por los RET NC y JR NC hasta LD-BREAK (RET NZ sale porque Z = 0) o directamente, y termina en SA/LD-RET.')}
+    if(!s.Cy){np=st.pop();T=11}else{T=5;if(pc===40){MS.push({tc,t0:prevDet,t1:lastDet,k:'s2',B:s.B});prevDet=lastDet;ev('Sincronismo completo','Segundo pulso de sincronismo consumido. A partir de aquí llegan los bits del bloque.','XOR 03h cambia las rayas a azul y amarillo, H = 00h empieza la paridad, B = B0h y L = 01h: a por el byte de flag.')}}break;
+   case 41:md=5;s.A=s.C;break;
+   case 55:case 99:s.A=s.C;break;
+   case 42:s.A^=3;s.Cy=0;s.Z=s.A?0:1;T=7;break;
+   case 44:s.H=0;T=7;break;
+   case 45:s.B=0xB0;T=7;prevDet=lastDet;break;
+   case 46:np=67;T=12;break;
+   case 48:if(!s.Z){np=52;T=12}else T=7;break;
+   case 49:if(!s.Cy){np=60;T=12}else T=7;break;
+   case 50:{const de=(s.D<<8)|s.E;stored++;ST.push({t:tc,v:s.L,a:s.IX});ev('Byte '+stored+' guardado en memoria',h2(s.L)+'h → '+h4(s.IX)+'h. '+(de-1===0?'No quedan más bytes de datos.':de-1===1?'Queda 1 byte de datos por recibir.':'Quedan '+(de-1)+' bytes de datos por recibir.'),de-1>0?'INC IX y DEC DE, y empieza el byte de datos '+(stored+1)+' (B = B2h, L = 01h).':'Se han acabado los bytes de datos (DE pasará a 0). El siguiente byte que llegue es el byte de control (paridad): no se guarda, solo entra en H.');T=19;break}
+   case 51:np=63;T=12;break;
+   case 52:{const nc=s.C>>7;s.C=((s.C<<1)|s.Cy)&255;s.Cy=nc;s.Z=s.C?0:1;T=8;break}
+   case 53:case 61:case 76:s.A^=s.L;s.Cy=0;s.Z=s.A?0:1;break;
+   case 58:{const de=(((s.D<<8)|s.E)+1)&65535;s.D=de>>8;s.E=de&255;T=6;break}
+   case 59:np=64;T=12;ev('Flag correcto','XOR L = 00h: el flag recibido coincide con el esperado (FFh). Este es el bloque que buscábamos.',"Desde ahora AF' guarda Z = 1, así que cada byte nuevo irá a memoria. Empieza el primer byte de datos (DE = "+((((s.D<<8)|s.E)-1)&65535)+').');break;
+   case 60:T=19;break;
+   case 63:s.IX=(s.IX+1)&65535;T=10;break;
+   case 64:{const de=(((s.D<<8)|s.E)-1)&65535;s.D=de>>8;s.E=de&255;T=6;break}
+   case 66:s.B=0xB2;T=7;break;
+   case 67:s.L=1;s.n=0;T=7;break;
+   case 68:st.push(69);np=84;T=17;break;
+   case 70:s.A=0xCB;T=7;break;
+   case 72:{const b=s.Cy,nc=s.L>>7;MS.push({tc,t0:prevDet,t1:lastDet,k:'d',B:s.B,bit:b});prevDet=lastDet;s.L=((s.L<<1)|b)&255;s.Cy=nc;s.Z=s.L?0:1;s.n++;T=8;break}
+   case 73:s.B=0xB0;T=7;break;
+   case 74:if(!s.Cy)np=68;else{
+     const v=s.L;
+     if(byteIdx===0)ev('Byte de flag recibido: '+h2(v)+'h','Es el primer byte del bloque (%'+b8(v)+'). El marcador ha salido por el carry. Paridad: H = '+h2(s.H)+'h XOR '+h2(v)+'h = '+h2(s.H^v)+'h.',"LD-LOOP recupera AF': como Z = 0 todavía, salta a LD-FLAG para compararlo con el esperado (A' = FFh). Si no coincide, sale con error.");
+     else if(byteIdx<=data.length)ev('Byte de datos '+byteIdx+' recibido: '+h2(v)+'h','%'+b8(v)+'. El marcador ha salido por el carry: byte completo. Paridad acumulada: H = '+h2(s.H)+'h XOR '+h2(v)+'h = '+h2(s.H^v)+'h.','Se suma a la paridad (H) y LD-LOOP lo guarda en '+h4(s.IX)+'h.');
+     else ev('Byte de control recibido: '+h2(v)+'h','Es el byte de paridad. DE = 0, así que no se guarda. H = '+h2(s.H)+'h XOR '+h2(v)+'h = '+h2(s.H^v)+'h.',(s.H^v)===0?'CP 01h dará carry = 1: la paridad cuadra. Después, RET.':'La paridad no cuadra: CP 01h dará carry = 0 (error).');
+     byteIdx++}
+    T=10;break;
+   case 77:s.H=s.A;break;
+   case 78:s.A=s.D;break;
+   case 79:s.A|=s.E;s.Cy=0;s.Z=s.A?0:1;break;
+   case 80:if(!s.Z){np=47;T=12}else T=7;break;
+   case 82:s.Cy=s.A<1?1:0;s.Z=s.A===1?1:0;T=7;break;
+   case 83:case 106:np=st.pop();T=10;break;
+   case 84:st.push(85);np=86;T=17;break;
+   case 86:s.A=0x16;d0=tc;T=7;break;
+   case 87:s.A=(s.A-1)&255;s.Z=s.A?0:1;break;
+   case 88:if(!s.Z){np=87;T=12}else T=7;break;
+   case 89:s.Cy=0;s.Z=s.A?0:1;D.push([d0,tc+4]);break;
+   case 90:s.B=(s.B+1)&255;s.Z=s.B?0:1;break;
+   case 91:if(s.Z){np=st.pop();T=11;timeouts++;
+     if(md===5)ev('Timeout en mitad del bloque','B ha dado la vuelta sin ver flanco: la señal se ha cortado.','RET NC propaga el error y LD-BYTES sale con carry = 0 (R Tape loading error).');
+     else if(timeouts===1){f.tE2=tc;ev('Silencio: timeout','B ha llegado a FFh y al sumarle 1 ha dado la vuelta a 00h sin ver ningún cambio de nivel. LD-EDGE-1 sale con Z = 1 y carry = 0.','Como solo está buscando el tono guía, no es un error: en LD-BREAK, RET NZ no salta y vuelve a LD-START. Se repetirá unas 225 veces, una cada ~15.500 T, hasta que llegue sonido.')}}
+    else T=5;break;
+   case 92:s.A=0x7F;T=7;break;
+   case 93:s.A=lvp(tc+8)?0xFF:0xBF;if(spaceAt(tc+8))s.A&=0xFE;lastIn=tc;SM.push(tc);if(f.firstIn<0)f.firstIn=tc;T=11;break;
+   case 96:s.A^=s.C;s.Cy=0;s.Z=s.A?0:1;break;
+   case 98:if(s.Z){np=90;T=12}else{T=7;DT.push(lastIn);lastDet=lastIn;if(!f.e3&&md===0&&tc>SIL){f.e3=1;f.tE3=tc;ev('Llega el tono guía','Primer flanco detectado después de '+timeouts+' timeouts de silencio (~1 s de cinta sin sonido).','Unas instrucciones después empieza LD-WAIT: ~1 segundo de espera contada con ciclos de CPU, sin mirar la señal, para dejar que se estabilice.')}}break;
+   case 100:s.A^=255;break;
+   case 102:s.A&=7;s.Cy=0;s.Z=s.A?0:1;T=7;break;
+   case 103:s.A|=8;s.Cy=0;s.Z=0;T=7;break;
+   case 105:s.Cy=1;break;
+  }
+  if(np===900||np===undefined){
+   const ok=pc===83&&s.Cy===1;done={t:tc+T,ok,pc};
+   const tt=tc;tc=tc+T;
+   if(pc===83)ev(ok?'Fin: carga correcta':'Fin: error de paridad','RET con carry = '+s.Cy+'. Salta a SA/LD-RET (053Fh): restaura el color del borde (BORDCR), vuelve a mirar BREAK y reactiva las interrupciones con EI.',ok?'El programa que llamó a LD-BYTES ve carry = 1 y sigue. Los '+data.length+' bytes están en 8000h.':'LOAD mostraría R Tape loading error.');
+   else if(spaceAt(tc+60)){done.brk=true;ev('Fin: BREAK','LD-BYTES sale con carry = 0 por la pulsación de SPACE. SA/LD-RET restaura el borde, vuelve a leer SPACE y, como sigue pulsada, lanza el error D.','El Spectrum mostraría "D BREAK - CONT repeats".')}
+   else ev('Fin con error','LD-BYTES sale con carry = 0. SA/LD-RET comprueba SPACE, que no está pulsada, y vuelve al llamador con el error.','LOAD mostraría "R Tape loading error".');
+   tc=tt;break}
+  tc+=T;pc=np;
+  if(ints.stop!=null&&md===0){const base=Math.max(ints.stop,f.tE4||0);if(tc>base+SIL){f.waitBase=base;done={t:tc,ok:false,waiting:true};ev('La rutina sigue esperando','Sin señal, LD-START encadena timeout tras timeout. En un Spectrum real se quedaría así hasta pulsar BREAK o volver a poner el casete en marcha.','Aquí se detiene la simulación.');break}}
+ }
+ const mdAt=t=>{if(t<Rt[0])return 0;let lo=0,hi=N-1;while(lo<hi){const m=(lo+hi+1)>>1;if(Rt[m]<=t)lo=m;else hi=m-1}return RM[lo]};
+ for(const q of ints.space){if(done&&q.t>done.t)continue;const m=mdAt(q.t);EV.push({t:q.t,i:0,title:'Se pulsa SPACE ('+(q.dur/3500000).toLocaleString('es-ES')+' s)',text:'Mientras esté pulsada, el bit 0 de IN A,(FEh) se lee como 0 cuando A15 = 0 (semifila SPACE…B).',next:m===2?'Ahora la rutina está en LD-WAIT y no lee el teclado: si SPACE se suelta antes de que acabe la espera, la pulsación pasará desapercibida.':'En la siguiente lectura de LD-SAMPLE, RRA pasará ese 0 al carry y RET NC hará salir a la rutina: BREAK.'})}
+ if(ints.stop!=null&&(!done||ints.stop<=done.t)){const m=mdAt(ints.stop);EV.push({t:ints.stop,i:0,title:'Se para el casete',text:'Desde aquí no llegan más flancos: la entrada EAR se queda en nivel bajo.',next:m===5?'El próximo LD-EDGE-1 llegará al timeout (B da la vuelta a 00h) en mitad de un bit y la rutina saldrá con error: R Tape loading error.':m===2?'La rutina está en LD-WAIT y aún no se entera. Al acabar la espera, LD-EDGE-2 no encontrará señal y volverá a LD-START a esperar tono guía indefinidamente.':'LD-EDGE-1 llegará al timeout, pero mientras busca tono guía eso no es error: vuelve a LD-START y espera indefinidamente (solo BREAK la saca).'})}
+ EV.sort((a,b)=>a.t-b.t);
+ const TI=[],add=(a,b)=>{if(b-a>3000)TI.push([a,b,Math.max(FAST,(b-a)/2.5)])};
+ if(f.tE2!==undefined){add(f.firstIn+3*59,f.tE2-4*59);if(f.tE3!==undefined)add(f.tE2+900,f.tE3-4*59)}
+ if(f.tWait!==undefined&&f.tE4!==undefined)add(f.tWait+400,f.tE4-300);
+ if(f.tE5!==undefined&&f.tE6!==undefined)add(f.tE5+2*4336+800,f.tE6-2*4336);
+ if(f.tSync!==undefined&&f.tE7!==undefined)add(f.tSync+2*2168,f.tE7-3*2168);
+ if(done&&done.waiting)add(f.waitBase+40000,done.t-40000);
+ if(done){for(const iv of TI)iv[1]=Math.min(iv[1],done.t);for(let i=TI.length-1;i>=0;i--)if(TI[i][1]-TI[i][0]<3000)TI.splice(i,1)}
+ return{N,E,EV,SM,DT,D,BO,MS,ST,TI,done,all,ck,data,SEG,tEnd,BC,YC,ints};
+}
+/*SIM-END*/
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d');let W=1200,H=200;
+function fit(){const r=cv.getBoundingClientRect();W=r.width||1200;H=r.height||200;const d=window.devicePixelRatio||1;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx.setTransform(d,0,0,d,0,0)}
+fit();window.addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(cv);
+let tp=16;
+cv.title='Clic: ir a ese punto · arrastrar: desplazar · rueda: zoom · Mayús + rueda: desplazar · doble clic: zoom normal';cv.style.cursor='crosshair';
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),mx=e.clientX-r.left;setFollow(false);if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){const d=e.shiftKey?e.deltaY:e.deltaX;viewL+=d*tp*1.5;return}const tm=viewL+mx*tp;tp=Math.min(20000,Math.max(1,tp*Math.exp(e.deltaY*0.0015)));viewL=tm-mx*tp},{passive:false});
+let hoverX=null,cvDrag=null,clickTimer=null,viewL=0,follow=true;
+function setFollow(v){follow=v;const fw=document.getElementById('fw');if(fw)fw.checked=v}
+cv.addEventListener('pointerdown',e=>{if(e.button!==0)return;const r=cv.getBoundingClientRect();cvDrag={x:e.clientX,v:viewL,moved:false,rx:e.clientX-r.left};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();hoverX=e.clientX-r.left;if(cvDrag){const dx=e.clientX-cvDrag.x;if(Math.abs(dx)>4)cvDrag.moved=true;if(cvDrag.moved){setFollow(false);viewL=cvDrag.v-dx*tp;cv.style.cursor='grabbing'}}});
+cv.addEventListener('pointerup',()=>{if(cvDrag&&!cvDrag.moved){const t=viewL+cvDrag.rx*tp;clearTimeout(clickTimer);clickTimer=setTimeout(()=>{setFollow(false);seek(t)},230)}cvDrag=null;cv.style.cursor='crosshair'});
+cv.addEventListener('pointercancel',()=>{cvDrag=null;cv.style.cursor='crosshair'});
+cv.addEventListener('pointerleave',()=>{hoverX=null});
+cv.addEventListener('dblclick',()=>{clearTimeout(clickTimer);tp=16;setFollow(true)});
+const V=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const SP=[40,100,250,600,1500,4000,10000,35000,100000,350000,3500000];
+const SPEC={0:'#000000',1:'#1F4FD0',2:'#C8322B',3:'#B0309F',4:'#2E9E3E',5:'#2FB5C8',6:'#E3CF2A',7:'#D9D9D9'};
+const CN={0:'negro',1:'azul',2:'rojo',3:'magenta',4:'verde',5:'cian',6:'amarillo',7:'blanco'};
+const cd=$('cd'),lines=[];P.forEach((p,i)=>{const d=document.createElement('div');d.className='cl'+(p[1]?' lab':'');[['ad',p[0]],['lb',p[1]],['',p[2]],['tt',p[3]],['cm',p[4]?'; '+p[4]:'']].forEach(([c,t])=>{const s=document.createElement('span');if(c)s.className=c;s.textContent=t;d.appendChild(s)});d.title=p[4]||'';cd.appendChild(d);lines.push(d)});
+const RG=['A','B','C','DE','H','L','IX','Z','Cy','t'],rgE={};RG.forEach(k=>{const s=document.createElement('span');s.className='chip';const b=document.createElement('b');b.textContent=k;const v=document.createElement('span');s.append(b,v);$('regs').appendChild(s);rgE[k]=v});
+const spans=[];for(let i=0;i<8;i++){const s=document.createElement('span');$('lr').appendChild(s);spans.push(s)}
+const rec=i=>({pc:Rpc[i],A:RA[i],B:RB[i],C:RC[i],D:RD[i],E:RE[i],H:RH[i],L:RL[i],IX:RX[i],Z:RF[i]&1,Cy:(RF[i]>>1)&1,n:RN[i],md:RM[i],t:Rt[i]});
+function exq(r,n){const de=(r.D<<8)|r.E,hl=(r.H<<8)|r.L,nZ=n?n.Z:0;switch(r.pc){
+case 0:return 'INC D: truco para dejar Z = 0 (D nunca vale FFh). Ese Z = 0 significará "el flag aún no se ha comprobado".';
+case 1:return "EX AF,AF': guarda A = FFh (flag esperado), Z = 0 y carry = 1 (LOAD) en AF'.";
+case 2:return 'DEC D: deja D como estaba.';
+case 3:return 'DI: sin interrupciones durante toda la carga, para que no alteren los tiempos.';
+case 4:return 'LD A,0Fh: borde blanco (7) y bit 3 = 1 (MIC desactivado).';
+case 5:return 'OUT (FEh),A: el borde se pone blanco.';
+case 6:return 'LD HL,053Fh: dirección de SA/LD-RET, la rutina de salida.';
+case 7:return 'PUSH HL: el RET final de LD-BYTES saltará a SA/LD-RET.';
+case 8:return 'IN A,(FEh): lee el byte de la ULA (teclas + EAR) para saber de qué nivel parte la rutina. El valor leído aparecerá en A en la instrucción siguiente.';
+case 9:{const e=(r.A>>6)&1,k=r.A&1;return 'A = '+h2(r.A)+'h = %'+b8(r.A)+': '+(k?'bits 0-4 teclas (1 = sin pulsar)':'bit 0 = 0: SPACE pulsada')+', bits 5 y 7 sin uso (siempre 1), bit 6 = EAR = '+e+(e?' (alto)':' (bajo)')+'. RRA: el bit 6 (EAR) baja al bit 5.'}
+case 10:return 'AND 20h: se queda solo con el nivel de EAR.';
+case 11:return 'OR 02h: añade el color rojo (2) para las rayas del tono guía.';
+case 12:return 'LD C,A: copia A ('+h2(r.A)+'h) en C. Desde ahora C guarda el nivel esperado (bit 5) y el color (bits 0-2).';
+case 13:return 'CP A: pone Z = 1 (y carry = 0) para pasar por LD-BREAK sin salir.';
+case 14:return r.Z?'RET NZ: Z = 1, no sale (no se ha pulsado BREAK).':'RET NZ: Z = 0, se ha pulsado BREAK: sale.';
+case 15:return 'CALL LD-EDGE-1: busca un flanco cualquiera.';
+case 16:case 24:case 27:case 35:return r.Cy?'JR NC no salta: hubo flanco.':'JR NC,LD-BREAK: no hubo flanco (timeout); vuelve a LD-BREAK, que solo saldría si fuera BREAK.';
+case 17:return 'LD HL,0415h: prepara una espera de ~1 segundo (1045 × 256 vueltas de DJNZ).';
+case 18:return 'DJNZ: espera sin mirar la señal. B = '+h2(r.B)+'h, HL = '+h4(hl)+'h.';
+case 19:return 'DEC HL: HL = '+h4(hl-1)+'h.';
+case 20:case 21:return 'LD A,H / OR L: ¿HL = 0000h?';
+case 22:return r.Z?'JR NZ no salta: HL = 0000h, se acabó la espera.':'JR NZ: HL = '+h4(hl)+'h, sigue esperando.';
+case 23:return 'CALL LD-EDGE-2: comprueba que, tras la espera, sigue habiendo señal.';
+case 25:return 'LD B,9Ch: cronómetro para medir el ciclo '+(r.H+1)+' de 256 del tono guía.';
+case 26:return 'CALL LD-EDGE-2: mide un ciclo completo del tono guía.';
+case 28:return 'LD A,C6h: duración mínima de un ciclo válido.';
+case 29:return 'CP B: C6h − '+h2(r.B)+'h. '+(r.B>0xC6?'B > C6h → carry = 1: ciclo válido.':'B ≤ C6h → carry = 0: demasiado corto.');
+case 30:return r.Cy?'JR NC no salta: ciclo válido.':'JR NC,LD-START: ciclo demasiado corto, vuelve a empezar.';
+case 31:return 'INC H: '+(r.H+1)+' ciclos válidos seguidos.';
+case 32:return r.Z?'JR NZ no salta: H ha dado la vuelta a 00h, ya hay 256 ciclos válidos.':'JR NZ: faltan ciclos, mide otro.';
+case 33:return 'LD B,C9h: cronómetro para medir un semiciclo suelto.';
+case 34:return 'CALL LD-EDGE-1: mide medio ciclo (un solo flanco).';
+case 36:return 'LD A,B: A = '+h2(r.B)+'h, la duración del semiciclo.';
+case 37:return 'CP D4h: '+h2(r.A)+'h '+(r.A<0xD4?'< D4h → carry = 1: semiciclo corto, ¡sincronismo!':'≥ D4h → carry = 0: sigue siendo tono guía.');
+case 38:return r.Cy?'JR NC no salta: encontrado el primer pulso de sincronismo.':'JR NC,LD-SYNC: aún tono guía, mide otro semiciclo.';
+case 39:return 'CALL LD-EDGE-1: consume el segundo pulso de sincronismo.';
+case 40:return r.Cy?'RET NC no sale: sincronismo completo.':'RET NC: timeout, sale con error.';
+case 41:return 'LD A,C: color y nivel actuales ('+h2(r.C)+'h).';
+case 42:return 'XOR 03h: cambia los colores de las rayas, de rojo/cian a azul/amarillo.';
+case 43:return 'LD C,A: guarda el nuevo estado ('+h2(r.A)+'h).';
+case 44:return 'LD H,00h: H acumulará la paridad (XOR de todos los bytes).';
+case 45:return 'LD B,B0h: cronómetro para el primer bit.';
+case 46:return 'JR LD-MARKER: a leer el primer byte del bloque, el de flag.';
+case 47:return "EX AF,AF': recupera A' y los flags de control: Z = "+nZ+(nZ?' (el flag ya se comprobó).':' (falta comprobar el flag).');
+case 48:return r.Z?'JR NZ no salta: el flag ya se comprobó; este byte es de datos.':'JR NZ,LD-FLAG: Z = 0, este es el byte de flag.';
+case 49:return r.Cy?'JR NC no salta: carry = 1, modo LOAD.':'JR NC,LD-VERIFY: modo VERIFY.';
+case 50:return 'LD (IX+0),L: guarda '+h2(r.L)+'h en '+h4(r.IX)+'h.';
+case 51:return 'JR LD-NEXT.';
+case 52:return 'RL C: aparca el carry (LOAD = 1) en el bit 0 de C.';
+case 53:return 'XOR L: compara el flag recibido ('+h2(r.L)+'h) con el esperado ('+h2(r.A)+'h).';
+case 54:return r.Z?'RET NZ no sale: el flag coincide.':'RET NZ: el flag no coincide, sale con error.';
+case 55:case 56:case 57:return 'LD A,C / RRA / LD C,A: recupera el carry aparcado en C.';
+case 58:return 'INC DE: compensa el DEC DE que viene; el flag no cuenta como dato.';
+case 59:return 'JR LD-DEC.';
+case 60:case 61:case 62:return 'LD-VERIFY: compara con la memoria (no se usa en LOAD).';
+case 63:return 'INC IX: siguiente dirección de destino.';
+case 64:return 'DEC DE: quedarán '+(de-1)+' bytes de datos.';
+case 65:return "EX AF,AF': guarda otra vez los flags de control en AF'.";
+case 66:return 'LD B,B2h: dos vueltas más que B0h, para compensar el trabajo hecho entre bytes.';
+case 67:return 'LD L,01h: bit marcador; saldrá por el carry cuando lleguen los 8 bits.';
+case 68:return 'CALL LD-EDGE-2: mide un ciclo completo, que es un bit.';
+case 69:case 85:return r.Cy?'RET NC no sale: flanco encontrado, sin timeout ni BREAK.':'RET NC: timeout o BREAK, sale con error.';
+case 70:return 'LD A,CBh: umbral entre un 0 y un 1.';
+case 71:return 'CP B: CBh − '+h2(r.B)+'h. '+(r.B>0xCB?'B > CBh → carry = 1: ciclo largo, es un 1.':'B ≤ CBh → carry = 0: ciclo corto, es un 0.');
+case 72:return 'RL L: el carry ('+r.Cy+') entra por la derecha de L y todo se desplaza a la izquierda.';
+case 73:return 'LD B,B0h: reinicia el cronómetro para el siguiente bit.';
+case 74:return r.Cy?'JP NC no salta: el marcador ha salido por el carry. Byte completo: '+h2(r.L)+'h.':'JP NC: carry = 0, el marcador sigue dentro. A por el siguiente bit.';
+case 75:return 'LD A,H: paridad acumulada ('+h2(r.H)+'h).';
+case 76:return 'XOR L: mezcla el byte nuevo en la paridad.';
+case 77:return 'LD H,A: guarda la paridad ('+h2(r.A)+'h).';
+case 78:case 79:return 'LD A,D / OR E: ¿DE = 0? Quedan '+de+' bytes de datos.';
+case 80:return r.Z?'JR NZ no salta: DE = 0, el byte recién leído era el de control.':'JR NZ: DE ≠ 0, salta a LD-LOOP para procesar este byte.';
+case 81:return 'LD A,H: paridad final = '+h2(r.H)+'h.';
+case 82:return 'CP 01h: carry = 1 solo si A = 0, es decir, si la paridad cuadra.';
+case 83:return 'RET con carry = '+r.Cy+': salta a SA/LD-RET.';
+case 84:return 'CALL LD-EDGE-1: primer flanco del ciclo.';
+case 86:return 'LD A,16h: 22 vueltas de espera fija.';
+case 87:return 'DEC A: espera fija de ~358 T sin mirar la señal (A = '+h2(r.A)+'h).';
+case 88:return 'JR NZ: '+(r.Z?'A llegó a 0, se acaba la espera.':'A = '+h2(r.A)+'h, sigue esperando.');
+case 89:return 'AND A: deja carry = 0, por si hay timeout.';
+case 90:return r.B===255?'INC B: FFh + 1 = 00h, ¡B da la vuelta!':'INC B: el cronómetro pasa a '+h2(r.B+1)+'h.';
+case 91:return r.Z?'RET Z: B ha dado la vuelta a 00h: timeout. Sale con Z = 1 y carry = 0.':'RET Z: B no ha dado la vuelta, sigue.';
+case 92:return 'LD A,7Fh: selecciona la semifila de SPACE para poder detectar BREAK.';
+case 93:return 'IN A,(FEh): lee el byte de la ULA (semifila SPACE…B + EAR). El valor leído aparecerá en A en la instrucción siguiente.';
+case 94:{const e=(r.A>>6)&1,k=r.A&1;return 'A = '+h2(r.A)+'h = %'+b8(r.A)+': '+(k?'bits 0-4 semifila SPACE…B a 1 (ninguna pulsada)':'bit 0 = 0: ¡SPACE pulsada!')+', bits 5 y 7 sin uso (siempre 1), bit 6 = EAR = '+e+(e?' (alto)':' (bajo)')+'. RRA: SPACE (bit 0) pasa al carry ('+k+') y el EAR baja al bit 5.'}
+case 95:return r.Cy?'RET NC: carry = 1, SPACE no está pulsada.':'RET NC: carry = 0 porque SPACE está pulsada: ¡BREAK! La rutina sale.';
+case 96:return 'XOR C: compara el EAR leído con el nivel esperado (bit 5 de C = '+((r.C>>5)&1)+').';
+case 97:return 'AND 20h: aísla el bit 5. '+(nZ?'Da 0: el nivel no ha cambiado.':'Da 20h: el nivel ha cambiado.');
+case 98:return r.Z?'JR Z: sin cambio, otra vuelta de LD-SAMPLE (59 T).':'JR Z no salta: ¡flanco detectado!';
+case 99:return 'LD A,C: copia el estado ('+h2(r.C)+'h).';
+case 100:return 'CPL: invierte A. Cambia a la vez el nivel esperado (bit 5) y el color del borde (bits 0-2).';
+case 101:return 'LD C,A: nuevo estado, '+h2(r.A)+'h.';
+case 102:return 'AND 07h: se queda con el color ('+CN[r.A&7]+').';
+case 103:return 'OR 08h: MIC a 1 y altavoz (bit 4) a 0.';
+case 104:return 'OUT (FEh),A: el borde pasa a '+CN[r.A&7]+'. Así se dibujan las rayas.';
+case 105:return 'SCF: carry = 1, flanco encontrado.';
+case 106:return 'RET: vuelve de LD-EDGE-1.';
+}return ''}
+const bn=v=>{const s=b8(v);return s.slice(0,4)+' '+s.slice(4)};
+const BL=(l,v)=>l.padEnd(11)+bn(v)+'   '+h2(v)+'h';
+function bitInfo(r){const a=r.A,cy=r.Cy;
+ const lg=(op,src,b,k)=>{const res=k==='and'?a&b:k==='or'?a|b:a^b;return{l:[BL('A',a),BL(op+' '+src,b),BL('=',res)+'   Z='+(res?0:1)+'  Cy=0'],res:2}};
+ const cmp=(src,b)=>{const res=(a-b)&255,Z=a===b?1:0,C=a<b?1:0;return{l:[BL('A',a),BL('− '+src,b),BL('= A−'+src,res)+'   Z='+Z+'  Cy='+C+(C?'  (A < '+src+')':'  (A ≥ '+src+')')],res:2}};
+ const rra=()=>{const res=(a>>1)|(cy<<7),nc=a&1;return{l:[' '.repeat(11)+'A'+' '.repeat(11)+'Cy','antes      '+bn(a)+'   '+cy,'después    '+bn(res)+'   '+nc+'    (bit 0 → Cy, Cy → bit 7)'],res:2,hdr:0}};
+ const rl=(nm,v)=>{const res=((v<<1)|cy)&255,nc=v>>7;return{l:[' '.repeat(11)+'Cy  '+nm,'antes      '+cy+'   '+bn(v),'después    '+nc+'   '+bn(res)+'   (bit 7 → Cy, Cy → bit 0)'],res:2,hdr:0}};
+ switch(r.pc){
+  case 9:case 56:case 94:return rra();
+  case 10:case 97:return lg('AND','20h',0x20,'and');
+  case 102:return lg('AND','07h',7,'and');
+  case 89:return lg('AND','A',a,'and');
+  case 11:return lg('OR','02h',2,'or');
+  case 103:return lg('OR','08h',8,'or');
+  case 21:return lg('OR','L',r.L,'or');
+  case 79:return lg('OR','E',r.E,'or');
+  case 42:return lg('XOR','03h',3,'xor');
+  case 53:case 61:case 76:return lg('XOR','L',r.L,'xor');
+  case 96:return lg('XOR','C',r.C,'xor');
+  case 13:return cmp('A',a);
+  case 29:case 71:return cmp('B',r.B);
+  case 37:return cmp('D4h',0xD4);
+  case 82:return cmp('01h',1);
+  case 52:return rl('C',r.C);
+  case 72:return rl('L',r.L);
+  case 100:return{l:[BL('A',a),BL('CPL =',a^255)+'   (invierte los 8 bits)'],res:1};
+ }return null}
+let lastBitsI=-1,lastFin=null;
+function renderBits(i,r,fin){if(i===lastBitsI&&fin===lastFin)return;lastBitsI=i;lastFin=fin;const el=$('bits'),info=fin?null:bitInfo(r);el.textContent='';
+ if(!info){el.style.visibility='hidden';return}el.style.visibility='visible';
+ info.l.forEach((t,j)=>{const d=document.createElement('div');d.textContent=t;if(j===info.res)d.style.color='var(--text-accent)';if(j===info.hdr)d.style.color='var(--text-muted)';el.appendChild(d)})}
+const sp=$('sp'),pp=$('pp'),hx=$('hx'),er=$('er'),af=$('af');$('fw').onchange=e=>{follow=e.target.checked};
+let S=null,now=0,play=false,last=null,cp=-1,lastMd=-1,lastFast=null;
+function setPP(){pp.textContent=play?'❚❚ Pausa':'▶ Reproducir'}
+function endT(){return S.done?S.done.t:Rt[S.N-1]}
+function idxAt(t){if(t<Rt[0])return 0;let lo=0,hi=S.N-1;while(lo<hi){const m=(lo+hi+1)>>1;if(Rt[m]<=t)lo=m;else hi=m-1}return lo}
+function lb(arr,t,key){let lo=0,hi=arr.length;while(lo<hi){const m=(lo+hi)>>1;const v=key!==undefined?arr[m][key]:arr[m];if(v<t)lo=m+1;else hi=m}return lo}
+function evAt(t){let lo=0,hi=S.EV.length-1,r=0;while(lo<=hi){const m=(lo+hi)>>1;if(S.EV[m].t<=t){r=m;lo=m+1}else hi=m-1}return r}
+function tiAt(t){for(const iv of S.TI)if(t>=iv[0]&&t<iv[1])return iv;return null}
+const STEPS=[];for(let e=-5;e<=1;e++)for(const m of [1,2,5])STEPS.push(m*Math.pow(10,e));
+function draw(){
+ const Pc=V('--text-primary')||'#222',Sc=V('--text-secondary')||'#777',A=V('--text-accent')||'#378ADD',F=V('--font-sans')||'sans-serif';
+ cx.clearRect(0,0,W,H);
+ const total=endT(),span=W*tp,margin=8*tp;let vL;if(follow){vL=now-W*0.62*tp;if(span>=total+2*margin)vL=-margin;else vL=Math.min(Math.max(vL,-margin),total+margin-span)}
+ else vL=Math.min(Math.max(viewL,-0.9*span),total-0.1*span);
+ viewL=vL;const X=t=>(t-vL)/tp,h=Math.round(X(now)),hc=Math.max(0,Math.min(W,h)),tL=vL,tR=vL+span;
+ const sT=18,sB=32,yByte=48,yBit=66,yH=76,yR=H-15,bB=H-24,bT=bB-16,bkY=bT-20,bkT=bT-8,yL=Math.max(yH+24,bkY-12);
+ cx.font='12px '+F;cx.textBaseline='middle';cx.textAlign='left';cx.fillStyle=Sc;
+ cx.fillText('muestras de EAR (IN)',hc<190&&h>=0?hc+90:6,9);
+ cx.textAlign='right';cx.fillText('borde',W-6,(bT+bB)/2);
+ cx.globalAlpha=.18;cx.fillStyle=Sc;
+ for(let k=Math.max(0,lb(S.D,tL-1000,0)-2);k<S.D.length;k++){const [a,b]=S.D[k];if(a>now)break;if(b<tL)continue;const x1=X(a),x2=X(Math.min(b,now));cx.fillRect(x1,sT,Math.max(1,x2-x1),sB-sT)}
+ cx.globalAlpha=1;cx.strokeStyle=Sc;cx.lineWidth=1;cx.beginPath();
+ {let lx=-9;for(let k=lb(S.SM,tL);k<S.SM.length;k++){const s=S.SM[k];if(s>now)break;const x=Math.round(X(s))+.5;if(x!==lx){cx.moveTo(x,sT+3);cx.lineTo(x,sB-3);lx=x}}}cx.stroke();
+ const SEGC={sil:Sc,stp:Sc,pil:SEGCOL.pil,syn:SEGCOL.syn,dat:SEGCOL.dat};
+ const strokeRange=(a,b,col,alpha,x0,x1)=>{const xa=Math.max(x0,X(a)),xb=Math.min(x1,X(b));if(xb<=xa)return;
+  cx.save();cx.beginPath();cx.rect(xa,0,xb-xa,H);cx.clip();cx.globalAlpha=alpha;cx.strokeStyle=col;
+  const ta=Math.max(tL,a)-2,tb=Math.min(tR,b)+2;cx.beginPath();let k=lb(S.E,ta+1e-6);let l=k&1,y=l?yH:yL;cx.moveTo(X(ta),y);
+  for(;k<S.E.length;k++){const e=S.E[k];if(e>tb)break;const x=X(e);cx.lineTo(x,y);l^=1;y=l?yH:yL;cx.lineTo(x,y)}cx.lineTo(X(tb),y);cx.stroke();cx.restore()};
+ cx.lineWidth=2;
+ for(const [a,b,k] of S.SEG){if(b<tL||a>tR)continue;strokeRange(a,b,SEGC[k],1,0,hc);strokeRange(a,b,SEGC[k],.3,hc,W)}
+ cx.textAlign='center';
+ for(const [a,b,k] of S.SEG){if(k==='dat'&&tp<=1700)continue;const xa=Math.max(0,X(a)),xb=Math.min(W,X(b));if(xb-xa<110)continue;const x=(xa+xb)/2;if(x<60||x>W-60)continue;cx.fillStyle=SEGC[k];cx.fillText(SEGN[k],x,yByte-7)}
+ const brk=(x0,x1,y,col,alpha,lab,lw)=>{cx.globalAlpha=alpha;cx.strokeStyle=col;cx.lineWidth=lw;cx.beginPath();cx.moveTo(x0+1.5,y+4);cx.lineTo(x0+1.5,y);cx.lineTo(x1-1.5,y);cx.lineTo(x1-1.5,y+4);cx.stroke();if(lab){cx.fillStyle=col;cx.textAlign='center';cx.fillText(lab,(x0+x1)/2,y-7)}cx.globalAlpha=1};
+ if(tp<=285)for(let k=lb(S.BC,tL,'t1');k<S.BC.length;k++){const c=S.BC[k];if(c.t0>tR)break;const x0=X(c.t0),x1=X(c.t1);brk(x0,x1,yBit,c.bit?'#D85A30':'#1D9E75',c.t1<=now?1:.45,x1-x0>=10?String(c.bit):'',1.25)}
+ if(tp<=1700)for(let k=lb(S.YC,tL,'t1');k<S.YC.length;k++){const c=S.YC[k];if(c.t0>tR)break;const x0=X(c.t0),x1=X(c.t1),w=x1-x0;const lab=w>=190?c.name+': '+h2(c.v)+'h  %'+b8(c.v):w>=100?c.name+': '+h2(c.v)+'h':w>=36?h2(c.v)+'h':'';brk(x0,x1,yByte,SEGCOL.dat,c.t1<=now?1:.5,lab,1.75)}
+ cx.strokeStyle=A;cx.fillStyle=A;cx.lineWidth=1;
+ if(tp<=400)for(let k=lb(S.DT,tL);k<S.DT.length;k++){const d=S.DT[k];if(d>now)break;const x=X(d);if(tp<=150){cx.setLineDash([3,3]);cx.beginPath();cx.moveTo(x,yH-4);cx.lineTo(x,yL+8);cx.stroke();cx.setLineDash([])}cx.beginPath();cx.arc(x,(sT+sB)/2,tp<=150?3.5:2,0,7);cx.fill()}
+ cx.textAlign='center';let cs=null;
+ for(let k=tp<=150?Math.max(0,lb(S.MS,tL,'t1')-1):S.MS.length;k<S.MS.length;k++){const m=S.MS[k];if(m.tc>now)break;cs=m.t1;if(m.t1<tL)continue;const x1=X(m.t0),x2=X(m.t1);let c,txt;
+  if(m.k==='d'){c=m.bit?'#D85A30':'#1D9E75';txt=m.bit+'  ·  B='+h2(m.B)+'h'}else if(m.k==='g'){c='#888';txt='guía · '+h2(m.B)+'h'}else if(m.k==='h'){c='#888';txt='½ · '+h2(m.B)+'h'}else{c=SEGCOL.syn;txt=m.k==='s2'?'sync 2':'sync · '+h2(m.B)+'h'}
+  cx.strokeStyle=c;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x1+2,bkY-6);cx.lineTo(x1+2,bkY);cx.lineTo(x2-2,bkY);cx.lineTo(x2-2,bkY-6);cx.stroke();cx.fillStyle=c;if(x2-x1>cx.measureText(txt).width+8)cx.fillText(txt,(x1+x2)/2,bkT)}
+ if(cs!==null&&cs>=tL&&(!S.done||now<S.done.t)){cx.strokeStyle=Sc;cx.lineWidth=1;cx.setLineDash([3,3]);cx.beginPath();cx.moveTo(X(cs)+2,bkY);cx.lineTo(hc,bkY);cx.stroke();cx.setLineDash([])}
+ {let k=lb(S.BO,tL,'t');let c0=S.BO[Math.max(0,k-1)].c,x0=0;
+  for(;k<S.BO.length;k++){const o=S.BO[k];if(o.t>now)break;const x=X(o.t);cx.fillStyle=SPEC[c0];cx.fillRect(x0,bT,Math.max(.5,x-x0),bB-bT);x0=x;c0=o.c}
+  cx.fillStyle=SPEC[c0];cx.fillRect(x0,bT,Math.max(0,hc-x0),bB-bT)}
+ const st=STEPS.find(s=>s*3500000/tp>=110)||10,stT=st*3500000,dec=Math.max(0,Math.ceil(-Math.log10(st)-1e-9));
+ cx.strokeStyle=Sc;cx.globalAlpha=.45;cx.lineWidth=1;cx.beginPath();cx.moveTo(Math.max(0,X(0)),yR+.5);cx.lineTo(W,yR+.5);
+ const mi=stT/5;for(let k=Math.max(0,Math.ceil(tL/mi));k*mi<=tR;k++){const x=Math.round(X(k*mi))+.5;cx.moveTo(x,yR-(k%5===0?6:3));cx.lineTo(x,yR)}cx.stroke();cx.globalAlpha=1;
+ cx.fillStyle=Sc;cx.textAlign='center';for(let k=Math.max(0,Math.ceil(tL/stT));k*stT<=tR;k++){const t=k*stT,lab=(t/3500000+0).toLocaleString('es-ES',{minimumFractionDigits:dec,maximumFractionDigits:dec})+' s',hw=cx.measureText(lab).width/2;cx.fillText(lab,Math.min(W-hw-2,Math.max(hw+2,X(t))),yR+8)}
+ if(h>=0&&h<=W){cx.strokeStyle=A;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(h,sT-2);cx.lineTo(h,bB+2);cx.stroke();
+ cx.fillStyle=A;cx.textAlign=h<40?'left':h>W-40?'right':'center';cx.fillText('IN A,(FEh)',h<40?h+4:h>W-40?h-4:h,9)}
+ else{const lt=h<0?'◀ línea de lectura '+fmtT(now):'línea de lectura '+fmtT(now)+' ▶',tw=cx.measureText(lt).width+12,lx=h<0?4:W-4-tw,ly=(yH+yL)/2-10;cx.fillStyle=V('--bg-card')||'#fff';cx.fillRect(lx,ly,tw,20);cx.strokeStyle=A;cx.lineWidth=1;cx.strokeRect(lx+.5,ly+.5,tw-1,19);cx.fillStyle=A;cx.textAlign='left';cx.fillText(lt,lx+6,ly+10)}
+ {const zl='1 px = '+(tp<10?tp.toLocaleString('es-ES',{maximumFractionDigits:1}):Math.round(tp).toLocaleString('es-ES'))+' T · rueda: zoom';cx.fillStyle=Sc;if(h>W-320&&h<=W){cx.textAlign='left';cx.fillText(zl,hc<190&&h>=0?6:200,9)}else{cx.textAlign='right';cx.fillText(zl,W-6,9)}}
+ if(lastFast){cx.fillStyle=A;cx.textAlign='left';cx.fillText('⏩ avance rápido',hc+8,(sT+sB)/2)}
+ const tag=(lab,x,col)=>{const tw=cx.measureText(lab).width+10,lx=Math.min(W-tw-2,Math.max(2,x+4)),ly=yL-24;cx.fillStyle=V('--bg-card')||'#fff';cx.fillRect(lx,ly,tw,18);cx.strokeStyle=col;cx.lineWidth=1;cx.strokeRect(lx+.5,ly+.5,tw-1,17);cx.fillStyle=col;cx.textAlign='left';cx.fillText(lab,lx+5,ly+9)};
+ for(const q of INTS.space){const x0=X(q.t),x1=X(q.t+q.dur);if(x1<0||x0>W)continue;const a0=Math.max(0,x0),a1=Math.min(W,Math.max(x1,x0+2));cx.fillStyle='rgba(212,83,126,.14)';cx.fillRect(a0,sT-2,a1-a0,bB-sT+4);cx.strokeStyle='#D4537E';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x0,sT-2);cx.lineTo(x0,bB+2);cx.stroke();if(x0>=0)tag('⌨ SPACE',x0,'#D4537E')}
+ if(INTS.stop!=null){const x=X(INTS.stop);if(x>=0&&x<=W){cx.strokeStyle=Pc;cx.lineWidth=2;cx.beginPath();cx.moveTo(x,sT-2);cx.lineTo(x,bB+2);cx.stroke();tag('⏹ casete parado',x,Pc)}}
+ if(hoverX!==null&&!(cvDrag&&cvDrag.moved)){const t=Math.max(0,Math.min(endT(),vL+hoverX*tp)),x=X(t);
+  cx.strokeStyle=Sc;cx.globalAlpha=.7;cx.lineWidth=1;cx.setLineDash([2,3]);cx.beginPath();cx.moveTo(x+.5,sT-2);cx.lineTo(x+.5,bB+2);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1;
+  const lab='clic: ir a '+(t/3500000).toLocaleString('es-ES',{minimumFractionDigits:4,maximumFractionDigits:4})+' s',tw=cx.measureText(lab).width+10,lx=Math.min(W-tw-2,Math.max(2,x+6));
+  cx.fillStyle=V('--bg-card')||'#fff';cx.fillRect(lx,yH+4,tw,18);cx.strokeStyle=Sc;cx.globalAlpha=.4;cx.strokeRect(lx+.5,yH+4.5,tw-1,17);cx.globalAlpha=1;cx.fillStyle=Pc;cx.textAlign='left';cx.fillText(lab,lx+5,yH+13)}
+ updSB(tL,tR);
+}
+const SEGCOL={pil:'#BA7517',syn:'#D4537E',dat:'#7F77DD'},SEGN={sil:'silencio',stp:'casete parado',pil:'tono guía',syn:'sincronismo',dat:'datos: flag + bytes + control'};
+const sb=$('sb'),sbth=$('sbth'),sbmap=$('sbmap'),sbnow=$('sbnow');
+function sbTotal(){return Math.max(endT(),1)}
+function buildMap(){sbmap.textContent='';const T=sbTotal();for(const [a,b,k] of S.SEG){if(a>=T)continue;const d=document.createElement('div');d.style.left=(a/T*100)+'%';d.style.width=(Math.max(k==='sil'?0.15:0.6,(Math.min(b,T)-a)/T*100))+'%';d.style.background=k==='sil'?'var(--border-strong)':k==='stp'?'var(--border)':SEGCOL[k];d.title=SEGN[k];sbmap.appendChild(d)}
+ for(const q of INTS.space){const d=document.createElement('div');d.style.left=(q.t/T*100)+'%';d.style.width='3px';d.style.background='#D4537E';d.title='SPACE';sbmap.appendChild(d)}
+ if(INTS.stop!=null){const d=document.createElement('div');d.style.left=(INTS.stop/T*100)+'%';d.style.width='3px';d.style.background='var(--text-primary)';d.title='casete parado';sbmap.appendChild(d)}}
+let sbL=-1,sbW=-1,sbN=-1;
+function updSB(tL,tR){const T=sbTotal();let l=Math.max(0,tL)/T,r=Math.min(T,tR)/T;l=Math.min(1,l);r=Math.max(l,Math.min(1,r));const L=+(l*100).toFixed(3),Wd=+((r-l)*100).toFixed(3),N=+(Math.min(1,now/T)*100).toFixed(3);
+ if(L!==sbL||Wd!==sbW){sbth.style.left=L+'%';sbth.style.width=Wd+'%';sbL=L;sbW=Wd}if(N!==sbN){sbnow.style.left='calc('+N+'% - 1px)';sbN=N}}
+function seek(t){play=false;setPP();now=Math.max(0,Math.min(t,endT()))}
+let drag=null;
+sb.addEventListener('pointerdown',e=>{const r=sb.getBoundingClientRect(),T=sbTotal();setFollow(false);if(e.target!==sbth){viewL=(e.clientX-r.left)/r.width*T-W*tp/2}drag={x:e.clientX,v:viewL,w:r.width,T};sb.setPointerCapture(e.pointerId);e.preventDefault()});
+sb.addEventListener('pointermove',e=>{if(!drag)return;viewL=drag.v+(e.clientX-drag.x)/drag.w*drag.T});
+sb.addEventListener('pointerup',()=>{drag=null});sb.addEventListener('pointercancel',()=>{drag=null});
+let ckRows=[],lastCk=-2;
+function buildCk(){const el=$('ckp');el.textContent='';ckRows=[];lastCk=-2;
+ const hdr=document.createElement('div');hdr.textContent=' '.repeat(10)+'binario     hex   H tras el byte';hdr.style.color='var(--text-muted)';el.appendChild(hdr);
+ let Hh=0;S.all.forEach((v,i)=>{Hh^=v;const last=i===S.all.length-1;const nm=i===0?'flag':last?'control':'dato '+i;
+  const d=document.createElement('div');d.textContent=nm.padEnd(10)+bn(v)+'   '+h2(v)+'h   '+h2(Hh)+'h'+(last?'   ← XOR de flag y datos; H acaba en 00h':'');el.appendChild(d);ckRows.push(d)});
+ const f=document.createElement('div');f.style.color='var(--text-muted)';f.style.marginTop='4px';f.textContent='control = '+S.all.slice(0,-1).map(v=>h2(v)+'h').join(' XOR ')+' = '+h2(S.ck)+'h';el.appendChild(f)}
+function updCk(){const nb=S.DB?lb(S.DB,now+1e-6):0,started=nb>0||(S.MS.length&&lb(S.MS,now+1e-6,'tc')>0&&rec(idxAt(now)).md===5);
+ let cur=started?Math.min(Math.floor(nb/8),ckRows.length):-1;if(S.done&&now>=S.done.t)cur=ckRows.length;
+ if(cur===lastCk)return;lastCk=cur;ckRows.forEach((d,i)=>{d.style.color=i===cur?'var(--text-accent)':(i<cur?'var(--text-primary)':'var(--text-muted)');d.style.fontWeight=i===cur?'500':'400'})}
+const BARS={0:{t:'Cronómetro B (silencio: timeout al pasar de FFh a 00h)',s:null},2:{t:'B como contador de DJNZ (espera de 1 s)',s:null},3:{t:'Cronómetro B (tono guía: empieza en 9Ch, válido por encima de C6h)',s:0x9C,th:0xC6,l:'C6h mínimo'},4:{t:'Cronómetro B (semiciclos: empieza en C9h, sincronismo por debajo de D4h)',s:0xC9,th:0xD4,l:'D4h'},5:{t:'Cronómetro B (datos: empieza en B0h/B2h, umbral CBh)',s:0xB0,th:0xCB,l:'CBh umbral'}};
+function setBar(md){const b=BARS[md]||BARS[0];$('bt').textContent=b.t;const m1=$('m1'),m2=$('m2'),l1=$('l1'),l2=$('l2'),els=[m1,m2,l1,l2];
+ if(b.s===null){els.forEach(e=>e.style.display='none')}else{els.forEach(e=>e.style.display='');m1.style.left=l1.style.left=(b.s/255*100)+'%';m2.style.left=l2.style.left=(b.th/255*100)+'%';l1.textContent=h2(b.s)+'h';l2.textContent=b.l}}
+function scrollCode(el){const top=el.offsetTop,bh=cd.clientHeight;if(top<cd.scrollTop+20||top>cd.scrollTop+bh-40)cd.scrollTop=Math.max(0,top-bh/3)}
+function fmtT(t){return (t/3500000).toLocaleString('es-ES',{minimumFractionDigits:3,maximumFractionDigits:3})+' s'}
+function spd(){const el=$('spv');if(lastFast){el.className='fast';el.textContent='⏩ Avance rápido: '+Math.round(lastFast[2]).toLocaleString('es-ES')+' T/s (fase repetitiva)';return}el.className='';const v=SP[sp.value-1];el.textContent=v>=3500000?'3.500.000 T/s (tiempo real)':v.toLocaleString('es-ES')+' T/s ('+Math.round(3500000/v).toLocaleString('es-ES')+'× más lento que un Spectrum)'}
+function panel(){
+ const i=idxAt(now),r=rec(i),n=i+1<S.N?rec(i+1):null,fin=S.done&&now>=S.done.t;
+ const fast=(play&&af.checked)?tiAt(now):null;if(fast!==lastFast){lastFast=fast;spd()}
+ if(r.pc!==cp){if(cp>=0)lines[cp].classList.remove('on');lines[r.pc].classList.add('on');cp=r.pc;scrollCode(lines[r.pc])}
+ if(r.md!==lastMd){setBar(r.md);lastMd=r.md}
+ $('ex').textContent=fin?(S.done.ok?'LD-BYTES ha terminado con carry = 1: bloque cargado y paridad correcta.':S.done.waiting?'La rutina sigue esperando tono guía; la simulación se detiene aquí.':S.done.brk?'LD-BYTES ha salido por BREAK: D BREAK - CONT repeats.':'LD-BYTES ha terminado con error: R Tape loading error.'):exq(r,n);
+ renderBits(i,r,!!fin);updCk();
+ rgE.A.textContent=h2(r.A);rgE.B.textContent=h2(r.B);rgE.C.textContent=h2(r.C);rgE.DE.textContent=h4((r.D<<8)|r.E);rgE.H.textContent=h2(r.H);rgE.L.textContent=h2(r.L);rgE.IX.textContent=h4(r.IX);rgE.Z.textContent=r.Z;rgE.Cy.textContent=r.Cy;
+ rgE.t.textContent=Math.round(now).toLocaleString('es-ES')+' T · '+fmtT(now);
+ $('bv').textContent=h2(r.B)+'h';$('bf').style.width=(r.B/255*100).toFixed(1)+'%';
+ const inByte=r.md===5;
+ for(let p=7;p>=0;p--){const s=spans[7-p];s.textContent=(r.L>>p)&1;s.className=inByte&&r.n<8&&p===r.n?'mk':(inByte&&r.n<8&&p>r.n?'em':'')}
+ $('lc').textContent=!inByte?'(aún no se usa para bits)':(r.n<8?r.n+' de 8 bits · resaltado: marcador':'byte completo: '+h2(r.L)+'h = %'+b8(r.L));
+ const mi=lb(S.MS,now+1e-6,'tc')-1;let t1='';
+ if(mi>=0){const m=S.MS[mi];if(m.k==='d')t1='Último bit: B = '+h2(m.B)+'h '+(m.bit?'>':'≤')+' CBh → '+(m.bit?'ciclo largo, bit 1':'ciclo corto, bit 0');else if(m.k==='g')t1='Último ciclo de tono guía: B = '+h2(m.B)+'h '+(m.B>0xC6?'> C6h → válido':'≤ C6h → demasiado corto');else if(m.k==='h')t1='Último semiciclo: B = '+h2(m.B)+'h ≥ D4h → aún tono guía';else if(m.k==='s')t1='Semiciclo corto: B = '+h2(m.B)+'h < D4h → sincronismo';else t1='Segundo pulso de sincronismo consumido'}
+ $('rs1').textContent=t1;
+ const ys=S.ST.filter(y=>y.t<=now).map(y=>h4(y.a)+'h: '+h2(y.v)+'h (%'+b8(y.v)+')');
+ $('by').textContent=(ys.length?ys.join('   '):'—')+(fin?'   · '+(S.done.ok?'paridad correcta':S.done.brk?'BREAK':S.done.waiting?'esperando tono guía':'error de carga'):'');
+ const ek=evAt(now),hist=[];for(let j=Math.max(0,ek-2);j<ek;j++)hist.push(S.EV[j]);
+ const nh=$('nh');nh.textContent='';hist.forEach(e=>{const p=document.createElement('p');p.className='hi';p.textContent=fmtT(e.t)+' · '+e.title;nh.appendChild(p)});
+ const e=S.EV[ek];const nc=$('nc');nc.textContent='';const b=document.createElement('b');b.textContent=fmtT(e.t)+' · '+e.title+'. ';nc.appendChild(b);nc.appendChild(document.createTextNode(e.text));
+ const nn=$('nn');nn.textContent='';const b2=document.createElement('b');b2.textContent='A continuación: ';nn.appendChild(b2);nn.appendChild(document.createTextNode(e.next));
+ if(tiAt(now)){const s2=document.createElement('span');s2.textContent=' (Esta fase es repetitiva: "Siguiente evento" la salta'+(af.checked?' y al reproducir pasa en avance rápido.)':'.)');nn.appendChild(s2)}
+}
+function frame(ts){
+ if(last!==null&&play){const dt=Math.min(ts-last,100)/1000,ti=af.checked?tiAt(now):null;
+  if(ti)now=Math.min(now+dt*Math.max(ti[2],SP[sp.value-1]),ti[1]);else now+=dt*SP[sp.value-1];
+  if(now>=endT()){now=endT();play=false;setPP()}}
+ last=ts;panel();draw();requestAnimationFrame(frame)}
+function goTo(t){play=false;setPP();now=Math.max(0,Math.min(t,endT()));if(!follow&&(now<viewL||now>viewL+W*tp))setFollow(true)}
+function stepF(){const i=idxAt(now);if(i+1<S.N)goTo(Rt[i+1]);else if(S.done)goTo(S.done.t)}
+function stepB(){if(S.done&&now>=S.done.t){goTo(Rt[S.N-1]);return}const i=idxAt(now);if(Rt[i]<now)goTo(Rt[i]);else if(i>0)goTo(Rt[i-1])}
+function evF(){for(const e of S.EV)if(e.t>now+1e-6){goTo(e.t);return}}
+function evB(){let tgt=0;for(const e of S.EV){if(e.t<now-1e-6)tgt=e.t;else break}goTo(tgt)}
+function findPc(pc){const i=idxAt(now);for(let k=i+1;k<S.N;k++)if(Rpc[k]===pc){goTo(Rt[k]);return}}
+pp.onclick=()=>{if(!play&&now>=endT())now=0;play=!play;setPP()};
+$('b0').onclick=()=>goTo(0);$('bsp').onclick=stepB;$('bsn').onclick=stepF;$('bep').onclick=evB;$('ben').onclick=evF;
+$('bfl').onclick=()=>findPc(99);$('bbi').onclick=()=>findPc(71);
+sp.oninput=spd;af.onchange=()=>{lastFast=null;spd()};hx.oninput=()=>{er.textContent=''};
+function parseBytes(str){const toks=str.trim().split(/[\s,]+/).filter(Boolean);if(!toks.length)return 'Escribe al menos un byte.';if(toks.length>8)return 'Como mucho 8 bytes.';const out=[];for(const k of toks){let m;if((m=k.match(/^%([01]{1,8})$/)))out.push(parseInt(m[1],2));else if((m=k.match(/^(?:\$|0x|#)?([0-9a-f]{1,2})h?$/i)))out.push(parseInt(m[1],16));else return '"'+k+'" no es un byte válido. Usa hex (A5, $A5, A5h) o binario (%10100101).'}return out}
+let INTS={space:[],stop:null},curBytes=[];
+function load(bytes){if(cp>=0)lines[cp].classList.remove('on');cp=-1;lastMd=-1;lastBitsI=-1;curBytes=bytes;S=simulate(bytes,INTS);now=0;setFollow(true);S.DB=S.MS.filter(m=>m.k==='d').map(m=>m.tc);buildMap();buildCk();renderInts()}
+function resim(){if(cp>=0)lines[cp].classList.remove('on');cp=-1;lastMd=-1;lastBitsI=-1;S=simulate(curBytes,INTS);S.DB=S.MS.filter(m=>m.k==='d').map(m=>m.tc);now=Math.min(now,endT());buildMap();buildCk();renderInts()}
+function sDur(){const v=parseFloat(($('sdur').value||'').replace(',','.'));return isFinite(v)?Math.min(10,Math.max(0.01,v)):0.2}
+function renderInts(){const el=$('intl');el.textContent='';const items=[];INTS.space.forEach((q,i)=>items.push({t:q.t,txt:'⌨ SPACE pulsada a '+fmtT(q.t)+' durante '+(q.dur/3500000).toLocaleString('es-ES')+' s',rm:()=>{INTS.space.splice(i,1);resim()}}));
+ if(INTS.stop!=null)items.push({t:INTS.stop,txt:'⏹ Casete parado a '+fmtT(INTS.stop),rm:()=>{INTS.stop=null;resim()}});items.sort((a,b)=>a.t-b.t);
+ if(!items.length){const p=document.createElement('div');p.style.color='var(--text-muted)';p.textContent='Ninguna. Haz clic derecho sobre la onda para pulsar SPACE o parar el casete en ese punto.';el.appendChild(p);return}
+ items.forEach(it=>{const row=document.createElement('div');row.className='rw';row.style.marginBottom='4px';const sp2=document.createElement('span');sp2.style.color='var(--text-primary)';sp2.textContent=it.txt;const g=document.createElement('button');g.textContent='Ir';g.onclick=()=>goTo(it.t);const x=document.createElement('button');x.textContent='Quitar';x.onclick=it.rm;row.append(sp2,g,x);el.appendChild(row)});
+ const all=document.createElement('button');all.textContent='Quitar todas';all.onclick=()=>{INTS={space:[],stop:null};resim()};el.appendChild(all)}
+const ctx=$('ctx');
+function hideCtx(){ctx.style.display='none'}
+function ctxItem(txt,fn){const b=document.createElement('button');b.textContent=txt;b.style.cssText='display:block;width:100%;text-align:left;border:none;border-radius:6px;padding:6px 10px';b.onclick=()=>{hideCtx();fn()};ctx.appendChild(b)}
+cv.addEventListener('contextmenu',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),t=Math.max(0,Math.min(Math.max(endT(),S.tEnd),viewL+(e.clientX-r.left)*tp));ctx.textContent='';
+ const h=document.createElement('div');h.textContent='En '+(t/3500000).toLocaleString('es-ES',{minimumFractionDigits:4,maximumFractionDigits:4})+' s';h.style.cssText='font-size:12px;color:var(--text-muted);padding:4px 10px 2px';ctx.appendChild(h);
+ const d=sDur();ctxItem('⌨ Pulsar SPACE aquí ('+d.toLocaleString('es-ES')+' s)',()=>{INTS.space.push({t,dur:d*3500000});INTS.space.sort((a,b)=>a.t-b.t);resim()});
+ ctxItem('⏹ Parar el casete aquí',()=>{INTS.stop=t;resim()});
+ if(INTS.space.length||INTS.stop!=null)ctxItem('✕ Quitar todo lo insertado',()=>{INTS={space:[],stop:null};resim()});
+ ctx.style.display='block';const cw=ctx.offsetWidth,ch=ctx.offsetHeight;ctx.style.left=Math.min(window.innerWidth-cw-6,e.clientX)+'px';ctx.style.top=Math.min(window.innerHeight-ch-6,e.clientY)+'px'});
+document.addEventListener('pointerdown',e=>{if(!ctx.contains(e.target))hideCtx()});document.addEventListener('keydown',e=>{if(e.key==='Escape')hideCtx()});
+$('go').onclick=()=>{const r=parseBytes(hx.value);if(typeof r==='string'){er.textContent=r;return}er.textContent='';load(r);play=true;setPP()};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type==='text')return;
+ if(e.code==='Space'){e.preventDefault();pp.onclick()}
+ else if(e.key==='ArrowRight'){e.preventDefault();e.shiftKey?evF():stepF()}
+ else if(e.key==='ArrowLeft'){e.preventDefault();e.shiftKey?evB():stepB()}
+ else if(e.key==='Home'){e.preventDefault();goTo(0)}});
+load(parseBytes(hx.value));setPP();spd();requestAnimationFrame(frame);
+(function(){const NS='menyiques-ldbytes',K='visitas',el=$('visits');
+ const pub=/github\.io$/i.test(location.hostname||'');let counted=false;try{counted=sessionStorage.getItem('ldb-counted')==='1'}catch(e){}
+ const mode=pub&&!counted?'hit':'get';
+ fetch('https://abacus.jasoncameron.dev/'+mode+'/'+NS+'/'+K).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{if(typeof j.value!=='number')return;
+  el.textContent='· '+j.value.toLocaleString('es-ES')+(j.value===1?' visita':' visitas');el.title='Contador de visitas (Abacus). Cuenta una vez por sesión del navegador y solo en github.io.';el.style.display='';
+  if(mode==='hit'){try{sessionStorage.setItem('ldb-counted','1')}catch(e){}}}).catch(()=>{el.style.display='none'})})();
+</script>
+</body>
+</html>
