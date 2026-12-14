@@ -139,7 +139,7 @@ input[type=range],input[type=checkbox]{accent-color:var(--fill-accent)}
 <p>Encima de la onda, en los datos: una fila de corchetes con cada bit (<span style="color:#1D9E75">0</span> / <span style="color:#D85A30">1</span>) y, encima, otra con cada byte (flag, datos y control) y su valor. Salen de la señal grabada, así que se ven también en la parte que aún no se ha leído (más tenue).</p>
 <p><span class="sw" style="background:#1D9E75"></span><span class="sw" style="background:#D85A30"></span>Debajo de la onda: lo que mide la rutina en cada bit (0 o 1 y valor final de B).</p>
 <p><span class="sw" style="background:#C8322B"></span><span class="sw" style="background:#2FB5C8"></span><span class="sw" style="background:#1F4FD0"></span><span class="sw" style="background:#E3CF2A"></span>Franja inferior: color del borde. Debajo, la regla de tiempo en segundos desde el inicio.</p>
-<p>Ratón sobre la cinta: la rueda hace zoom alrededor del puntero (de 1 a 20.000 T por píxel) sin mover la simulación; arrastrar o Mayús + rueda desplazan la vista; clic lleva la línea de lectura a ese punto; doble clic vuelve al zoom normal (16 T por píxel) y a seguir la lectura. La regla se adapta al zoom.</p>
+<p>Ratón sobre la cinta: la rueda hace zoom alrededor del puntero, desde 1 T por píxel hasta ver la cinta entera, sin mover la simulación; nunca se ve nada antes del 0 ni después del final, así que cerca de los extremos la vista se queda pegada al borde y el punto bajo el puntero se desplaza lo justo; arrastrar o Mayús + rueda desplazan la vista; clic lleva la línea de lectura a ese punto; doble clic vuelve al zoom normal (16 T por píxel) y a seguir la lectura. La regla se adapta al zoom.</p>
 <p>Por qué a veces se acelera: con "Avance rápido en las esperas" activado, las fases repetitivas (silencio, LD-WAIT, los 256 ciclos de tono guía y la búsqueda del sincronismo) pasan en unos 2,5 s cada una y frenan justo antes del siguiente cambio. Mientras ocurre, el indicador de velocidad se pone en azul. Desactiva la casilla para verlo todo a la velocidad elegida.</p>
 <p>Clic derecho sobre la onda: pulsar SPACE (BREAK) o parar el casete en ese punto. La simulación se recalcula: según la fase verás BREAK, un timeout con R Tape loading error, o la rutina esperando tono guía indefinidamente. Una pulsación durante LD-WAIT puede pasar desapercibida, porque en esa espera no se lee el teclado.</p>
 <p>Atajos: <span class="mn">espacio</span> reproduce o pausa, <span class="mn">← →</span> paso a paso, <span class="mn">Mayús + ← →</span> eventos, <span class="mn">Inicio</span> vuelve al principio. Depurador: <span class="mn">F8</span> / <span class="mn">C</span> continuar (con <span class="mn">Mayús</span>, hacia atrás), <span class="mn">F9</span> / <span class="mn">B</span> breakpoint, <span class="mn">F10</span> / <span class="mn">O</span> step over, <span class="mn">F11</span> / <span class="mn">I</span> step in, <span class="mn">Mayús + F11</span> / <span class="mn">U</span> step out. Algunos navegadores se quedan F11 para la pantalla completa: usa las letras.</p>
@@ -317,11 +317,14 @@ function fit(){const r=cv.getBoundingClientRect();W=r.width||1200;H=r.height||20
 fit();window.addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(cv);
 let tp=16;
 cv.title='Clic: ir a ese punto · arrastrar: desplazar · rueda: zoom · Mayús + rueda: desplazar · doble clic: zoom normal';cv.style.cursor='crosshair';
-cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),mx=e.clientX-r.left;setFollow(false);if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){const d=e.shiftKey?e.deltaY:e.deltaX;viewL+=d*tp*1.5;return}const tm=viewL+mx*tp;tp=Math.min(20000,Math.max(1,tp*Math.exp(e.deltaY*0.0015)));viewL=tm-mx*tp},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),mx=e.clientX-r.left;setFollow(false);if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){const d=e.shiftKey?e.deltaY:e.deltaX;viewL=clampV(viewL+d*tp*1.5);return}const tm=viewL+mx*tp;tp=Math.min(tpMax(),Math.max(1,tp*Math.exp(e.deltaY*0.0015)));viewL=clampV(tm-mx*tp)},{passive:false});
 let hoverX=null,cvDrag=null,clickTimer=null,viewL=0,follow=true;
+// La vista nunca sale de la cinta: [0, final]. Alejamiento máximo = la cinta entera en el ancho.
+function tpMax(){return Math.max(1,(S?sbTotal():W)/W)}
+function clampV(v){const T=S?sbTotal():0;return Math.min(Math.max(v,0),Math.max(0,T-W*tp))}
 function setFollow(v){follow=v;const fw=document.getElementById('fw');if(fw)fw.checked=v}
 cv.addEventListener('pointerdown',e=>{if(e.button!==0)return;const r=cv.getBoundingClientRect();cvDrag={x:e.clientX,v:viewL,moved:false,rx:e.clientX-r.left};cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();hoverX=e.clientX-r.left;if(cvDrag){const dx=e.clientX-cvDrag.x;if(Math.abs(dx)>4)cvDrag.moved=true;if(cvDrag.moved){setFollow(false);viewL=cvDrag.v-dx*tp;cv.style.cursor='grabbing'}}});
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();hoverX=e.clientX-r.left;if(cvDrag){const dx=e.clientX-cvDrag.x;if(Math.abs(dx)>4)cvDrag.moved=true;if(cvDrag.moved){setFollow(false);const v=cvDrag.v-dx*tp,c=clampV(v);viewL=c;if(c!==v){cvDrag.v=c;cvDrag.x=e.clientX}cv.style.cursor='grabbing'}}});
 cv.addEventListener('pointerup',()=>{if(cvDrag&&!cvDrag.moved){const t=viewL+cvDrag.rx*tp;clearTimeout(clickTimer);clickTimer=setTimeout(()=>{setFollow(false);seek(t)},230)}cvDrag=null;cv.style.cursor='crosshair'});
 cv.addEventListener('pointercancel',()=>{cvDrag=null;cv.style.cursor='crosshair'});
 cv.addEventListener('pointerleave',()=>{hoverX=null});
@@ -476,8 +479,8 @@ const STEPS=[];for(let e=-5;e<=1;e++)for(const m of [1,2,5])STEPS.push(m*Math.po
 function draw(){
  const Pc=V('--text-primary')||'#222',Sc=V('--text-secondary')||'#777',A=V('--text-accent')||'#378ADD',F=V('--font-sans')||'sans-serif';
  cx.clearRect(0,0,W,H);
- const total=endT(),span=W*tp,margin=8*tp;let vL;if(follow){vL=now-W*0.62*tp;if(span>=total+2*margin)vL=-margin;else vL=Math.min(Math.max(vL,-margin),total+margin-span)}
- else vL=Math.min(Math.max(viewL,-0.9*span),total-0.1*span);
+ if(tp>tpMax())tp=tpMax();if(tp<1)tp=1;
+ const total=sbTotal(),span=W*tp;let vL=clampV(follow?now-W*0.62*tp:viewL);
  viewL=vL;const X=t=>(t-vL)/tp,h=Math.round(X(now)),hc=Math.max(0,Math.min(W,h)),tL=vL,tR=vL+span;
  const sT=18,sB=32,yByte=48,yBit=66,yH=76,yR=H-15,bB=H-24,bT=bB-16,bkY=bT-20,bkT=bT-8,yL=Math.max(yH+24,bkY-12);
  cx.font='12px '+F;cx.textBaseline='middle';cx.textAlign='left';cx.fillStyle=Sc;
@@ -538,8 +541,8 @@ function updSB(tL,tR){const T=sbTotal();let l=Math.max(0,tL)/T,r=Math.min(T,tR)/
  if(L!==sbL||Wd!==sbW){sbth.style.left=L+'%';sbth.style.width=Wd+'%';sbL=L;sbW=Wd}if(N!==sbN){sbnow.style.left='calc('+N+'% - 1px)';sbN=N}}
 function seek(t){play=false;setPP();now=Math.max(0,Math.min(t,endT()))}
 let drag=null;
-sb.addEventListener('pointerdown',e=>{const r=sb.getBoundingClientRect(),T=sbTotal();setFollow(false);if(e.target!==sbth){viewL=(e.clientX-r.left)/r.width*T-W*tp/2}drag={x:e.clientX,v:viewL,w:r.width,T};sb.setPointerCapture(e.pointerId);e.preventDefault()});
-sb.addEventListener('pointermove',e=>{if(!drag)return;viewL=drag.v+(e.clientX-drag.x)/drag.w*drag.T});
+sb.addEventListener('pointerdown',e=>{const r=sb.getBoundingClientRect(),T=sbTotal();setFollow(false);if(e.target!==sbth){viewL=clampV((e.clientX-r.left)/r.width*T-W*tp/2)}drag={x:e.clientX,v:viewL,w:r.width,T};sb.setPointerCapture(e.pointerId);e.preventDefault()});
+sb.addEventListener('pointermove',e=>{if(!drag)return;const v=drag.v+(e.clientX-drag.x)/drag.w*drag.T,c=clampV(v);viewL=c;if(c!==v){drag.v=c;drag.x=e.clientX}});
 sb.addEventListener('pointerup',()=>{drag=null});sb.addEventListener('pointercancel',()=>{drag=null});
 let ckRows=[],lastCk=-2;
 function buildCk(){const el=$('ckp');el.textContent='';ckRows=[];lastCk=-2;
