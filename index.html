@@ -41,7 +41,19 @@ input[type=range],input[type=checkbox]{accent-color:var(--fill-accent)}
 .rg span.em{color:var(--text-muted)}
 .chip{font-family:var(--font-mono);font-size:13px;padding:3px 8px;border-radius:var(--radius);background:var(--bg-neutral);color:var(--text-primary)}
 .chip b{font-weight:500;color:var(--text-secondary);margin-right:5px}
-.cl{display:grid;grid-template-columns:46px 92px 150px 46px minmax(0,1fr);font-family:var(--font-mono);font-size:13px;line-height:19px;padding:0 8px;border-radius:4px;color:var(--text-primary)}
+.cl{display:grid;grid-template-columns:16px 46px 92px 150px 46px minmax(0,1fr);font-family:var(--font-mono);font-size:13px;line-height:19px;padding:0 8px 0 2px;border-radius:4px;color:var(--text-primary)}
+.cl .g{cursor:pointer;position:relative}
+.cl .g::before{content:'';position:absolute;left:3px;top:5px;width:9px;height:9px;border-radius:50%}
+.cl:hover .g::before{background:rgba(210,58,48,.28)}
+.cl.bp .g::before{background:#D23A30}
+.cl .ad{cursor:pointer}
+#dbg{padding:0 18px 6px;gap:6px}
+#dbg button{padding:4px 10px}
+.dbr{padding:0 18px;font-size:12px;color:var(--text-secondary);display:flex;flex-wrap:wrap;gap:3px 6px;align-items:center;min-height:22px}
+.dbr button{font-size:12px;padding:0 7px;border-radius:6px;line-height:18px}
+.dbr .lk{color:var(--text-accent);cursor:pointer;font-family:var(--font-mono)}
+.dbr .lk:hover{text-decoration:underline}
+#dbm{color:var(--text-primary)}
 .cl .ad{color:var(--text-muted)}
 .cl .lb{color:var(--text-secondary)}
 .cl .tt{text-align:right;color:var(--text-muted);padding-right:14px}
@@ -130,12 +142,13 @@ input[type=range],input[type=checkbox]{accent-color:var(--fill-accent)}
 <p>Ratón sobre la cinta: la rueda hace zoom alrededor del puntero (de 1 a 20.000 T por píxel) sin mover la simulación; arrastrar o Mayús + rueda desplazan la vista; clic lleva la línea de lectura a ese punto; doble clic vuelve al zoom normal (16 T por píxel) y a seguir la lectura. La regla se adapta al zoom.</p>
 <p>Por qué a veces se acelera: con "Avance rápido en las esperas" activado, las fases repetitivas (silencio, LD-WAIT, los 256 ciclos de tono guía y la búsqueda del sincronismo) pasan en unos 2,5 s cada una y frenan justo antes del siguiente cambio. Mientras ocurre, el indicador de velocidad se pone en azul. Desactiva la casilla para verlo todo a la velocidad elegida.</p>
 <p>Clic derecho sobre la onda: pulsar SPACE (BREAK) o parar el casete en ese punto. La simulación se recalcula: según la fase verás BREAK, un timeout con R Tape loading error, o la rutina esperando tono guía indefinidamente. Una pulsación durante LD-WAIT puede pasar desapercibida, porque en esa espera no se lee el teclado.</p>
-<p>Atajos: <span class="mn">espacio</span> reproduce o pausa, <span class="mn">← →</span> paso a paso, <span class="mn">Mayús + ← →</span> eventos, <span class="mn">Inicio</span> vuelve al principio.</p>
+<p>Atajos: <span class="mn">espacio</span> reproduce o pausa, <span class="mn">← →</span> paso a paso, <span class="mn">Mayús + ← →</span> eventos, <span class="mn">Inicio</span> vuelve al principio. Depurador: <span class="mn">F8</span> / <span class="mn">C</span> continuar (con <span class="mn">Mayús</span>, hacia atrás), <span class="mn">F9</span> / <span class="mn">B</span> breakpoint, <span class="mn">F10</span> / <span class="mn">O</span> step over, <span class="mn">F11</span> / <span class="mn">I</span> step in, <span class="mn">Mayús + F11</span> / <span class="mn">U</span> step out. Algunos navegadores se quedan F11 para la pantalla completa: usa las letras.</p>
+<p>Depurador (sobre el código): clic en el margen izquierdo de una línea pone o quita un breakpoint (punto rojo); se guardan en el navegador. «Continuar ▶▶» salta al siguiente breakpoint y «◀◀» al anterior, porque la simulación guarda la ejecución entera y se puede ir hacia atrás. «Reproducir» también se para en ellos. Step over ejecuta un CALL entero (por ejemplo, todo LD-EDGE-2) y step out sigue hasta salir de la rutina actual. «Pila» muestra las llamadas abiertas; clic en una para volver a su CALL. Clic derecho sobre una línea: ejecutar hasta ella o volver a la vez anterior.</p>
 <p>La cinta: 1 s de silencio, 8063 pulsos de tono guía (5 s, la longitud que la ROM usa en las cabeceras), sincronismo 667 + 735 T, flag FFh, tus bytes y el byte de control (paridad).</p>
 <p>Llamada simulada: IX = 8000h, DE = número de bytes, A = FFh, carry = 1 (LOAD). Se ejecutan las instrucciones reales con sus T-states; no se simula la contención de memoria.</p>
 </div>
 </div>
-<div id="rt"><h2>ROM 48K · 0556h–0604h · LD-BYTES comentada</h2><div id="cd"></div></div>
+<div id="rt"><h2>ROM 48K · 0556h–0604h · LD-BYTES comentada</h2><div id="dbg" class="rw"><button id="dcb" title="Volver al breakpoint anterior (Mayús + F8 o Mayús + C)">◀◀</button><button id="dcf" class="pri" title="Continuar hasta el siguiente breakpoint (F8 o C)">Continuar ▶▶</button><button id="dsi" title="Step in: una instrucción; en un CALL entra en la rutina (F11, I o →)">Step in</button><button id="dso" title="Step over: en un CALL ejecuta la rutina entera y para en la instrucción siguiente (F10 u O)">Step over</button><button id="dsu" title="Step out: sigue hasta salir de la rutina actual (Mayús + F11 o U)">Step out</button></div><div class="dbr"><span id="dst"></span><span id="dbm" style="margin-left:auto"></span></div><div class="dbr" id="dbl" style="margin-bottom:4px"></div><div id="cd"></div></div>
 </div>
 </div>
 <script>
@@ -317,7 +330,7 @@ const V=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()
 const SP=[40,100,250,600,1500,4000,10000,35000,100000,350000,3500000];
 const SPEC={0:'#000000',1:'#1F4FD0',2:'#C8322B',3:'#B0309F',4:'#2E9E3E',5:'#2FB5C8',6:'#E3CF2A',7:'#D9D9D9'};
 const CN={0:'negro',1:'azul',2:'rojo',3:'magenta',4:'verde',5:'cian',6:'amarillo',7:'blanco'};
-const cd=$('cd'),lines=[];P.forEach((p,i)=>{const d=document.createElement('div');d.className='cl'+(p[1]?' lab':'');[['ad',p[0]],['lb',p[1]],['',p[2]],['tt',p[3]],['cm',p[4]?'; '+p[4]:'']].forEach(([c,t])=>{const s=document.createElement('span');if(c)s.className=c;s.textContent=t;d.appendChild(s)});d.title=p[4]||'';cd.appendChild(d);lines.push(d)});
+const cd=$('cd'),lines=[];P.forEach((p,i)=>{const d=document.createElement('div');d.className='cl'+(p[1]?' lab':'');[['g',''],['ad',p[0]],['lb',p[1]],['',p[2]],['tt',p[3]],['cm',p[4]?'; '+p[4]:'']].forEach(([c,t])=>{const s=document.createElement('span');if(c)s.className=c;s.textContent=t;d.appendChild(s)});d.children[2].title=d.children[3].title=d.children[5].title=p[4]||'';d.children[0].onclick=d.children[1].onclick=()=>toggleBP(i);cd.appendChild(d);lines.push(d)});
 const RG=['A','B','C','DE','H','L','IX','Z','Cy','t'],rgE={};RG.forEach(k=>{const s=document.createElement('span');s.className='chip';const b=document.createElement('b');b.textContent=k;const v=document.createElement('span');s.append(b,v);$('regs').appendChild(s);rgE[k]=v});
 const spans=[];for(let i=0;i<8;i++){const s=document.createElement('span');$('lr').appendChild(s);spans.push(s)}
 const rec=i=>({pc:Rpc[i],A:RA[i],B:RB[i],C:RC[i],D:RD[i],E:RE[i],H:RH[i],L:RL[i],IX:RX[i],Z:RF[i]&1,Cy:(RF[i]>>1)&1,n:RN[i],md:RM[i],t:Rt[i]});
@@ -548,6 +561,7 @@ function panel(){
  const fast=(play&&af.checked)?tiAt(now):null;if(fast!==lastFast){lastFast=fast;spd()}
  if(r.pc!==cp){if(cp>=0)lines[cp].classList.remove('on');lines[r.pc].classList.add('on');cp=r.pc;scrollCode(lines[r.pc])}
  if(r.md!==lastMd){setBar(r.md);lastMd=r.md}
+ renderStack(i);
  $('ex').textContent=fin?(S.done.ok?'LD-BYTES ha terminado con carry = 1: bloque cargado y paridad correcta.':S.done.waiting?'La rutina sigue esperando tono guía; la simulación se detiene aquí.':S.done.brk?'LD-BYTES ha salido por BREAK: D BREAK - CONT repeats.':'LD-BYTES ha terminado con error: R Tape loading error.'):exq(r,n);
  renderBits(i,r,!!fin);updCk();
  rgE.A.textContent=h2(r.A);rgE.B.textContent=h2(r.B);rgE.C.textContent=h2(r.C);rgE.DE.textContent=h4((r.D<<8)|r.E);rgE.H.textContent=h2(r.H);rgE.L.textContent=h2(r.L);rgE.IX.textContent=h4(r.IX);rgE.Z.textContent=r.Z;rgE.Cy.textContent=r.Cy;
@@ -568,24 +582,81 @@ function panel(){
  if(tiAt(now)){const s2=document.createElement('span');s2.textContent=' (Esta fase es repetitiva: "Evento ⏩" la salta'+(af.checked?' y al reproducir pasa en avance rápido.)':'.)');nn.appendChild(s2)}
 }
 function frame(ts){
- if(last!==null&&play){const dt=Math.min(ts-last,100)/1000,ti=af.checked?tiAt(now):null;
+ if(last!==null&&play){const prev=now,dt=Math.min(ts-last,100)/1000,ti=af.checked?tiAt(now):null;
   if(ti)now=Math.min(now+dt*Math.max(ti[2],SP[sp.value-1]),ti[1]);else now+=dt*SP[sp.value-1];
+  if(BP.size){const k=bpIn(idxAt(prev)+1,idxAt(Math.min(now,endT()))+1);if(k>=0){now=Rt[k];play=false;setPP();note(hitTxt(k,'⏸ Breakpoint'))}}
   if(now>=endT()){now=endT();play=false;setPP()}}
  last=ts;panel();draw();requestAnimationFrame(frame)}
-function goTo(t){play=false;setPP();now=Math.max(0,Math.min(t,endT()));if(!follow&&(now<viewL||now>viewL+W*tp))setFollow(true)}
+function goTo(t){play=false;setPP();note('');now=Math.max(0,Math.min(t,endT()));if(!follow&&(now<viewL||now>viewL+W*tp))setFollow(true)}
 function stepF(){const i=idxAt(now);if(i+1<S.N)goTo(Rt[i+1]);else if(S.done)goTo(S.done.t)}
 function stepB(){if(S.done&&now>=S.done.t){goTo(Rt[S.N-1]);return}const i=idxAt(now);if(Rt[i]<now)goTo(Rt[i]);else if(i>0)goTo(Rt[i-1])}
 function evF(){for(const e of S.EV)if(e.t>now+1e-6){goTo(e.t);return}}
 function evB(){let tgt=0;for(const e of S.EV){if(e.t<now-1e-6)tgt=e.t;else break}goTo(tgt)}
 function findPc(pc){const i=idxAt(now);for(let k=i+1;k<S.N;k++)if(Rpc[k]===pc){goTo(Rt[k]);return}}
-pp.onclick=()=>{if(!play&&now>=endT())now=0;play=!play;setPP()};
+pp.onclick=()=>{if(!play&&now>=endT())now=0;play=!play;setPP();if(play)note('')};
 $('b0').onclick=()=>goTo(0);$('bsp').onclick=stepB;$('bsn').onclick=stepF;$('bep').onclick=evB;$('ben').onclick=evF;
 $('bfl').onclick=()=>findPc(99);$('bbi').onclick=()=>findPc(71);
 sp.oninput=spd;af.onchange=()=>{lastFast=null;spd()};hx.oninput=()=>{er.textContent=''};
+/* ---------- Depurador: breakpoints, step in / over / out y pila de llamadas ----------
+   La simulación guarda la traza completa, así que todo se resuelve buscando en ella:
+   RDp[i] = profundidad de llamadas antes de la instrucción i (0 = dentro de LD-BYTES). */
+const RDp=new Uint8Array(CAP),ISCALL=P.map(p=>/^CALL /.test(p[2])),ISRET=P.map(p=>/^RET/.test(p[2]));
+let HITS=new Uint32Array(P.length),stkI=-1;const BP=new Set();
+try{JSON.parse(localStorage.getItem('ldb-bp')||'[]').forEach(a=>{const l=P.findIndex(p=>p[0]===a);if(l>=0)BP.add(l)})}catch(e){}
+function saveBP(){try{localStorage.setItem('ldb-bp',JSON.stringify([...BP].map(l=>P[l][0])))}catch(e){}}
+function buildDbg(){const st=[];HITS=new Uint32Array(P.length);
+ for(let i=0;i<S.N;i++){RDp[i]=st.length;const l=Rpc[i];HITS[l]++;
+  if(ISCALL[l])st.push(l+1);
+  else if(ISRET[l]&&st.length&&i+1<S.N&&Rpc[i+1]===st[st.length-1])st.pop()}
+ stkI=-1;renderBP()}
+function plural(n,a,b){return n.toLocaleString('es-ES')+' '+(n===1?a:b)}
+function renderBP(){
+ lines.forEach((d,l)=>{d.classList.toggle('bp',BP.has(l));d.children[0].title=d.children[1].title=(BP.has(l)?'Quitar':'Poner')+' breakpoint (clic, F9 o B) · se ejecuta '+plural(HITS[l],'vez','veces')+' en esta carga · clic derecho: más opciones'});
+ const el=$('dbl');el.textContent='';
+ if(!BP.size){el.textContent='Sin breakpoints: clic en el margen izquierdo de una línea, o F9 / B en la resaltada.';return}
+ const t=document.createElement('span');t.textContent='Breakpoints:';el.appendChild(t);
+ [...BP].sort((a,b)=>a-b).forEach(l=>{const s=document.createElement('span');s.className='lk';s.textContent='● '+P[l][0]+' '+P[l][2]+' ×'+HITS[l].toLocaleString('es-ES');s.style.color='#D23A30';s.title='Ir a la próxima vez que se ejecuta esta línea';s.onclick=()=>runTo(l,1,true);
+  const x=document.createElement('button');x.textContent='✕';x.title='Quitar este breakpoint';x.onclick=()=>toggleBP(l);el.append(s,x)});
+ const all=document.createElement('button');all.textContent='Quitar todos';all.onclick=clearBP;el.appendChild(all)}
+function toggleBP(l){if(BP.has(l))BP.delete(l);else BP.add(l);saveBP();renderBP()}
+function clearBP(){BP.clear();saveBP();renderBP()}
+function note(s){const el=$('dbm');if(el)el.textContent=s}
+function nth(k){const l=Rpc[k];let n=0;for(let j=0;j<=k;j++)if(Rpc[j]===l)n++;return n}
+function hitTxt(k,pre){const l=Rpc[k];return pre+' en '+P[l][0]+' '+P[l][2]+' · vez '+nth(k).toLocaleString('es-ES')+' de '+HITS[l].toLocaleString('es-ES')}
+function stopAt(k,pre){goTo(Rt[k]);note(hitTxt(k,pre||'⏸ Breakpoint'))}
+function bpIn(a,b){if(BP.size)for(let k=a;k<b&&k<S.N;k++)if(BP.has(Rpc[k]))return k;return -1}
+function curI(){return idxAt(now)}
+function atEnd(){return !!(S.done&&now>=S.done.t)}
+function noBP(){note('Pon antes algún breakpoint: clic en el margen izquierdo del código.')}
+function contF(){if(!BP.size){noBP();return}const k=bpIn(curI()+1,S.N);if(k>=0)stopAt(k);else{goTo(endT());note('No hay más breakpoints: fin de la carga.')}}
+function contB(){if(!BP.size){noBP();return}const i=curI();for(let k=(Rt[i]<now||atEnd()?i:i-1);k>=0;k--)if(BP.has(Rpc[k])){stopAt(k);return}goTo(0);note('No hay breakpoints antes: principio.')}
+function stepIn(){stepF()}
+function stepOver(){const i=curI();if(atEnd()||!ISCALL[Rpc[i]]){stepF();return}
+ const d=RDp[i];let j=i+1;while(j<S.N&&RDp[j]>d)j++;const k=bpIn(i+1,j);
+ if(k>=0)stopAt(k);else if(j<S.N){goTo(Rt[j]);note('↷ '+P[Rpc[i]][2]+' entera: '+plural(j-i,'instrucción','instrucciones')+', '+(Rt[j]-Rt[i]).toLocaleString('es-ES')+' T')}
+ else{goTo(endT());note('La carga termina dentro de esa llamada.')}}
+function stepOut(){if(atEnd())return;const i=curI(),d=RDp[i];let j=i+1;while(j<S.N&&RDp[j]>=d)j++;const k=bpIn(i+1,j);
+ if(k>=0)stopAt(k);else if(j<S.N){goTo(Rt[j]);note('↑ De vuelta en '+P[Rpc[j]][0]+' tras '+plural(j-i,'instrucción','instrucciones')+', '+(Rt[j]-Rt[i]).toLocaleString('es-ES')+' T')}
+ else{goTo(endT());note(d?'La carga termina dentro de la rutina.':'Ya estás en LD-BYTES: step out sigue hasta el final.')}}
+function runTo(l,dir,ignoreBP){const i=curI();
+ if(dir>0){for(let k=i+1;k<S.N;k++){if(Rpc[k]===l){stopAt(k,'▶ Hasta aquí');return}if(!ignoreBP&&BP.has(Rpc[k])){stopAt(k);return}}note(P[l][0]+' no vuelve a ejecutarse.')}
+ else{for(let k=(Rt[i]<now||atEnd()?i:i-1);k>=0;k--)if(Rpc[k]===l){stopAt(k,'◀ Vez anterior');return}note(P[l][0]+' no se había ejecutado antes.')}}
+function callers(i){const out=[];let d=RDp[i],k=i;while(d>0&&k>0){k--;if(RDp[k]===d-1&&ISCALL[Rpc[k]]){out.unshift(k);d--}}return out}
+function renderStack(i){if(i===stkI)return;stkI=i;const el=$('dst');el.textContent='Pila: ';
+ const top=document.createElement('span');top.textContent='LD-BYTES';top.style.color='var(--text-primary)';el.appendChild(top);
+ callers(i).forEach(k=>{el.appendChild(document.createTextNode(' › '));const s=document.createElement('span');s.className='lk';s.textContent=P[Rpc[k]][2].slice(5);s.title='Llamada desde '+P[Rpc[k]][0]+' · clic: volver a ese CALL';s.onclick=()=>{goTo(Rt[k]);note('En el CALL de '+P[Rpc[k]][0])};el.appendChild(s)})}
+$('dcf').onclick=contF;$('dcb').onclick=contB;$('dsi').onclick=stepIn;$('dso').onclick=stepOver;$('dsu').onclick=stepOut;
+cd.addEventListener('contextmenu',e=>{const ln=e.target.closest('.cl');if(!ln)return;e.preventDefault();const l=lines.indexOf(ln);ctx.textContent='';
+ const h=document.createElement('div');h.textContent=P[l][0]+'  '+P[l][2]+' · '+plural(HITS[l],'vez','veces');h.style.cssText='font-size:12px;color:var(--text-muted);padding:4px 10px 2px;font-family:var(--font-mono)';ctx.appendChild(h);
+ ctxItem((BP.has(l)?'○ Quitar':'● Poner')+' breakpoint',()=>toggleBP(l));
+ ctxItem('▶ Ejecutar hasta aquí',()=>runTo(l,1,false));
+ ctxItem('◀ Volver a la vez anterior',()=>runTo(l,-1,true));
+ if(BP.size)ctxItem('✕ Quitar todos los breakpoints',clearBP);
+ ctx.style.display='block';const cw=ctx.offsetWidth,ch=ctx.offsetHeight;ctx.style.left=Math.min(window.innerWidth-cw-6,e.clientX)+'px';ctx.style.top=Math.min(window.innerHeight-ch-6,e.clientY)+'px'});
 function parseBytes(str){const toks=str.trim().split(/[\s,]+/).filter(Boolean);if(!toks.length)return 'Escribe al menos un byte.';if(toks.length>8)return 'Como mucho 8 bytes.';const out=[];for(const k of toks){let m;if((m=k.match(/^%([01]{1,8})$/)))out.push(parseInt(m[1],2));else if((m=k.match(/^(?:\$|0x|#)?([0-9a-f]{1,2})h?$/i)))out.push(parseInt(m[1],16));else return '"'+k+'" no es un byte válido. Usa hex (A5, $A5, A5h) o binario (%10100101).'}return out}
 let INTS={space:[],stop:null},curBytes=[];
-function load(bytes){if(cp>=0)lines[cp].classList.remove('on');cp=-1;lastMd=-1;lastBitsI=-1;curBytes=bytes;S=simulate(bytes,INTS);now=0;setFollow(true);S.DB=S.MS.filter(m=>m.k==='d').map(m=>m.tc);buildMap();buildCk();renderInts()}
-function resim(){if(cp>=0)lines[cp].classList.remove('on');cp=-1;lastMd=-1;lastBitsI=-1;S=simulate(curBytes,INTS);S.DB=S.MS.filter(m=>m.k==='d').map(m=>m.tc);now=Math.min(now,endT());buildMap();buildCk();renderInts()}
+function load(bytes){if(cp>=0)lines[cp].classList.remove('on');cp=-1;lastMd=-1;lastBitsI=-1;curBytes=bytes;S=simulate(bytes,INTS);now=0;setFollow(true);S.DB=S.MS.filter(m=>m.k==='d').map(m=>m.tc);buildMap();buildCk();renderInts();buildDbg()}
+function resim(){if(cp>=0)lines[cp].classList.remove('on');cp=-1;lastMd=-1;lastBitsI=-1;S=simulate(curBytes,INTS);S.DB=S.MS.filter(m=>m.k==='d').map(m=>m.tc);now=Math.min(now,endT());buildMap();buildCk();renderInts();buildDbg()}
 function sDur(){const v=parseFloat(($('sdur').value||'').replace(',','.'));return isFinite(v)?Math.min(10,Math.max(0.01,v)):0.2}
 function renderInts(){const el=$('intl');el.textContent='';const items=[];INTS.space.forEach((q,i)=>items.push({t:q.t,txt:'⌨ SPACE pulsada a '+fmtT(q.t)+' durante '+(q.dur/3500000).toLocaleString('es-ES')+' s',rm:()=>{INTS.space.splice(i,1);resim()}}));
  if(INTS.stop!=null)items.push({t:INTS.stop,txt:'⏹ Casete parado a '+fmtT(INTS.stop),rm:()=>{INTS.stop=null;resim()}});items.sort((a,b)=>a.t-b.t);
@@ -607,7 +678,13 @@ document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.
  if(e.code==='Space'){e.preventDefault();pp.onclick()}
  else if(e.key==='ArrowRight'){e.preventDefault();e.shiftKey?evF():stepF()}
  else if(e.key==='ArrowLeft'){e.preventDefault();e.shiftKey?evB():stepB()}
- else if(e.key==='Home'){e.preventDefault();goTo(0)}});
+ else if(e.key==='Home'){e.preventDefault();goTo(0)}
+ else if(e.ctrlKey||e.metaKey||e.altKey)return;
+ else if(e.key==='F8'||e.code==='KeyC'){e.preventDefault();e.shiftKey?contB():contF()}
+ else if(e.key==='F9'||e.code==='KeyB'){e.preventDefault();toggleBP(Rpc[idxAt(now)])}
+ else if(e.key==='F10'||e.code==='KeyO'){e.preventDefault();stepOver()}
+ else if((e.key==='F11'&&e.shiftKey)||e.code==='KeyU'){e.preventDefault();stepOut()}
+ else if(e.key==='F11'||e.code==='KeyI'){e.preventDefault();stepIn()}});
 load(parseBytes(hx.value));setPP();spd();requestAnimationFrame(frame);
 (function(){const NS='menyiques-ldbytes',K='visitas',el=$('visits');
  const pub=/github\.io$/i.test(location.hostname||'');let counted=false;try{counted=sessionStorage.getItem('ldb-counted')==='1'}catch(e){}
