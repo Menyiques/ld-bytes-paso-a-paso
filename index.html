@@ -63,7 +63,7 @@ input[type=range],input[type=checkbox]{accent-color:var(--fill-accent)}
 .cl.lit{background:rgba(127,119,221,.18)}
 body.grm #app{grid-template-rows:max(36vh,300px) minmax(0,1fr)}
 body.grm .cl{grid-template-columns:16px 46px 104px 200px 44px minmax(0,1fr)}
-#grex,#edex{font:inherit;font-size:13px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:5px 6px;max-width:220px}
+#grex,#edex,#caex{font:inherit;font-size:13px;color:var(--text-primary);background:transparent;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:5px 6px;max-width:220px}
 .cl.on .ad,.cl.on .lb,.cl.on .tt,.cl.on .cm{color:var(--text-accent)}
 .card{border:0.5px solid var(--border);border-radius:12px;background:var(--bg-card);padding:14px 16px}
 #nar .hi{font-size:13px;color:var(--text-muted);margin:0 0 2px}
@@ -87,7 +87,7 @@ body.grm .cl{grid-template-columns:16px 46px 104px 200px 44px minmax(0,1fr)}
 <div id="top"><canvas id="cv"></canvas><div id="sb" title="Arrastra para moverte por la cinta · clic para saltar"><div id="sbmap"></div><div id="sbth"></div><div id="sbnow"></div></div></div>
 <div id="bot">
 <div id="lf">
-<div id="tabs"><button data-m="ld" title="La rutina de carga (0556h)">LOAD · LD-BYTES</button><button data-m="sa" title="La rutina de grabación (04C2h)">SAVE · SA-BYTES</button><button data-m="be" title="La rutina de sonido (03B5h)">BEEP · BEEPER</button><button data-m="gr" title="PLOT, DRAW y CIRCLE (22DCh, 2382h, 2320h), con un emulador Z80 y la ROM">PLOT · DRAW · CIRCLE</button><button data-m="ed" title="El teclado y el editor: la interrupción que lee el teclado (02BFh), el bucle que espera la tecla (15D4h) y el editor que la añade a la línea (0F2Ch), con un emulador Z80 y la ROM">TECLADO · EDITOR</button></div>
+<div id="tabs"><button data-m="ld" title="La rutina de carga (0556h)">LOAD · LD-BYTES</button><button data-m="sa" title="La rutina de grabación (04C2h)">SAVE · SA-BYTES</button><button data-m="be" title="La rutina de sonido (03B5h)">BEEP · BEEPER</button><button data-m="gr" title="PLOT, DRAW y CIRCLE (22DCh, 2382h, 2320h), con un emulador Z80 y la ROM">PLOT · DRAW · CIRCLE</button><button data-m="ed" title="El teclado y el editor: la interrupción que lee el teclado (02BFh), el bucle que espera la tecla (15D4h) y el editor que la añade a la línea (0F2Ch), con un emulador Z80 y la ROM">TECLADO · EDITOR</button><button data-m="ca" title="La calculadora de la ROM: el formato de 5 bytes de los números y cómo se evalúa una expresión con la pila (SCANNING 24FBh, RST 28h), con un emulador Z80 y la ROM">CALCULADORA</button></div>
 <h1><span id="h1t">LD-BYTES paso a paso</span> <span id="visits" style="display:none;font-size:12px;font-weight:400;color:var(--text-muted);margin-left:10px"></span></h1>
 <p class="sub" id="sub">La rutina de carga de la ROM del ZX Spectrum 48K (0556h): silencio, 5 s de tono guía, sincronismo, flag, tus bytes y el byte de control, instrucción a instrucción.</p>
 <div id="ex" style="font-size:15px;line-height:1.5;min-height:48px;margin:6px 0 2px;color:var(--text-primary)"></div>
@@ -130,6 +130,17 @@ body.grm .cl{grid-template-columns:16px 46px 104px 200px 44px minmax(0,1fr)}
 <div class="rw" id="beRow" style="margin-top:12px;display:none"><span class="mn" style="color:var(--text-primary)">BEEP</span><input type="text" id="bxd" value="0,05" style="width:64px" title="Duración en segundos"><span>,</span><input type="text" id="bxt" value="0" style="width:64px" title="Tono en semitonos respecto al do central"><span>→ HL</span><input type="text" id="bxh" style="width:70px" title="Retardo que recibe BEEPER"><span>ciclos</span><input type="text" id="bxn" style="width:70px" title="Número de ciclos (BEEPER recibe DE = ciclos − 1)"><button id="bxgo">Sonar</button><button id="bxplay" title="Reproduce la onda simulada a velocidad real">🔊 Escuchar</button><span style="font-size:12px">duración en s (hasta 8 aquí; BEEP admite 10) · tono en semitonos desde el do central (−60 a 69) · o escribe HL y ciclos a mano</span></div>
 <div class="rw" id="grRow" style="margin-top:12px;display:none"><span>Comando BASIC</span><input type="text" id="grl" value="CIRCLE 128,88,40" style="width:300px" spellcheck="false"><button id="grgo">Ejecutar</button><select id="grex" title="Ejemplos"><option value="">Ejemplos…</option><option>PLOT 128,88</option><option>PLOT 20,20: DRAW 200,120</option><option>CIRCLE 128,88,40</option><option>INK 2: CIRCLE 128,88,80</option><option>PLOT 60,40: DRAW 140,100,PI</option><option>PLOT 100,60: DRAW 60,0,PI/2</option><option>OVER 1: PLOT 0,0: DRAW 255,175: DRAW -255,-175</option><option>INVERSE 1: PLOT 128,88</option><option>PLOT 300,0</option></select><span style="font-size:12px">PLOT, DRAW y CIRCLE, con INK, OVER, INVERSE…; varias sentencias con «:»</span></div>
 <div class="rw" id="edRow" style="margin-top:12px;display:none"><span>Línea BASIC</span><input type="text" id="edl" value="PLOT 100,100" style="width:300px" spellcheck="false"><button id="edgo">Teclear</button><select id="edex" title="Ejemplos"><option value="">Ejemplos…</option><option>PLOT 100,100</option><option>CIRCLE 128,88,40</option><option>PRINT "Hola"</option><option>LET a=PI*2: PRINT a</option><option>BEEP 1,0</option><option>INK 2: DRAW 50,-20</option><option>10 PRINT 100</option><option>FOR n=1 TO 10: NEXT n</option></select><button id="edgx" title="Abre esta línea en la pestaña PLOT · DRAW · CIRCLE y la ejecuta">Ejecutar en PLOT · DRAW · CIRCLE ▶</button><span style="font-size:12px">se teclea como en un 48K: palabras clave en modo K, funciones en modo E (CAPS + SYMBOL)…</span></div>
+<div class="rw" id="caRow" style="margin-top:12px;display:none"><span>PRINT</span><input type="text" id="cal" value="2+3*4" style="width:260px" spellcheck="false"><button id="cago">Calcular</button><select id="caex" title="Ejemplos"><option value="">Ejemplos…</option><option value="2+3">2+3 · enteros pequeños</option><option value="2+3*4">2+3*4 · prioridades</option><option value="(1+2)*(3+4)">(1+2)*(3+4) · paréntesis</option><option value="1.5+0.25">1.5+0.25 · coma flotante</option><option value="7-10">7-10 · resta y negativos</option><option value="300*300">300*300 · se sale de 16 bits</option><option value="1/3">1/3 · división</option><option value="0.1+0.2">0.1+0.2 · redondeos</option><option value="1E10+1">1E10+1 · 32 bits no dan para más</option><option value="INT -2.5">INT -2.5 · un programa de la calculadora</option><option value="PI">PI · π/2 × 2</option><option value="3>2">3&gt;2 · comparación</option><option value="SIN 1">SIN 1 · serie de Chebyshev</option><option value="SQR 2">SQR 2 · con LN y EXP</option><option value="2^10">2^10 · potencia</option><option value="1/0">1/0 · error 6</option></select><span style="font-size:12px">la expresión se evalúa como PRINT expresión</span></div>
+<details id="fmtw" open style="display:none;margin-top:12px"><summary style="cursor:pointer;font-weight:500">Formato de los números: 5 bytes</summary>
+<div style="font-size:14px;line-height:1.55;margin-top:6px">
+<p>Cada número ocupa 5 bytes: en la pila de la calculadora, en las variables y detrás de cada número escrito en una línea BASIC (tras un byte 0Eh que no se ve al listar). Hay dos formas:</p>
+<p><b>Entero pequeño</b>, de −65535 a 65535: <span class="mn">00 · signo · byte bajo · byte alto · 00</span>. El signo es 00 para positivos y FFh para negativos, que van en complemento a dos: 2 es 00 00 02 00 00 y −1 es 00 FF FF FF 00. Con esta forma, sumar o multiplicar enteros es rápido.</p>
+<p><b>Coma flotante</b>, para todo lo demás: <span class="mn">exponente · mantisa de 4 bytes</span>. El exponente lleva sumado 128 (80h es 2^0). La mantisa es un número binario normalizado, 0,1xxx…, de 32 bits; como su primer bit siempre vale 1, no se guarda, y en su lugar va el signo (0 positivo, 1 negativo). Valor = ± 0,1mmm…m × 2^(exponente − 128). Por ejemplo, 1,5 = 0,11 en binario × 2^1 → 81 40 00 00 00. El exponente 0 queda para los enteros pequeños; el 0 es 00 00 00 00 00.</p>
+<p>Llega hasta unos ±1,7 × 10^38 (2^127). Los 32 bits de mantisa dan algo más de 9 cifras decimales, aunque PRINT solo enseña 8.</p></div>
+<div class="rw" style="margin-top:8px"><span>Número</span><input type="text" id="fxn" value="0.1" style="width:110px" spellcheck="false"><button id="fxgo">Convertir con la ROM</button><span>5 bytes</span><input type="text" id="fxb" value="82 49 0F DA A2" style="width:140px" spellcheck="false"><button id="fxdec">Descifrar</button></div>
+<div class="rw" style="margin-top:6px;font-size:12px"><span>Ejemplos:</span><button class="fxe" data-n="1">1</button><button class="fxe" data-n="1.5">1.5</button><button class="fxe" data-n="0.25">0.25</button><button class="fxe" data-n="0.1">0.1</button><button class="fxe" data-n="70000">70000</button><button class="fxe" data-n="1E10">1E10</button><button class="fxe" data-b="00 FF FF FF 00">−1</button><button class="fxe" data-b="82 49 0F DA A2">π</button></div>
+<div id="fxo" style="font-family:var(--font-mono);font-size:13px;line-height:1.5;white-space:pre;background:var(--bg-neutral);border-radius:8px;padding:8px 12px;overflow-x:auto;margin:8px 0 12px;color:var(--text-primary)"></div>
+</details>
 <div id="er" style="font-size:13px;color:var(--text-danger);min-height:18px;margin-top:4px"></div>
 <div id="bxp" style="display:none;font-family:var(--font-mono);font-size:13px;line-height:1.55;white-space:pre;background:var(--bg-neutral);border-radius:8px;padding:8px 12px;margin:4px 0 12px;overflow-x:auto;color:var(--text-primary)"></div>
 <div id="lsOnly">
@@ -197,6 +208,14 @@ body.grm .cl{grid-template-columns:16px 46px 104px 200px 44px minmax(0,1fr)}
 <p>Quién hace qué: la interrupción (MASK-INT, cada 20 ms) llama a KEYBOARD, que lee la matriz con KEY-SCAN, decide si la tecla es nueva o repetida con los dos juegos de KSTATE, la traduce con K-TEST y K-DECODE y deja el código en LAST_K con el bit 5 de FLAGS a 1. El programa principal está en WAIT-KEY preguntando por ese bit; cuando lo ve, ED-LOOP hace el clic, ADD-CHAR mete el código en E_LINE y ED-COPY reimprime la línea con el cursor.</p>
 <p>La traza empieza justo después del arranque, con el mensaje © en pantalla, y acaba cuando el editor devuelve la línea a MAIN-EXEC tras el ENTER. Al final se comprueba que E_LINE tiene exactamente la línea pedida. Colores de la barra: <span style="color:#378ADD">editor</span>, <span style="color:#888780">bucle de espera</span>, <span style="color:#7F77DD">interrupción y teclado</span>, <span style="color:#1D9E75">impresión de la línea</span> y <span style="color:#BA7517">clic</span>; las marcas rojas son las pulsaciones. Con «Avance rápido», la espera y la impresión pasan deprisa.</p>
 <p>Las tablas de teclas (0205h a 028Dh) y la lógica de KEY-SCAN, K-TEST y K-DECODE se leen de la propia ROM: el teclista usa una copia en JavaScript para elegir la combinación, y el emulador confirma que la ROM lee justo ese código.</p>
+<p>Atajos: <span class="mn">espacio</span> reproduce o pausa, <span class="mn">← →</span> paso a paso, <span class="mn">Mayús + ← →</span> eventos, <span class="mn">Inicio</span> vuelve al principio. Depurador: <span class="mn">F8</span> / <span class="mn">C</span> continuar, <span class="mn">F9</span> / <span class="mn">B</span> breakpoint, <span class="mn">F10</span> / <span class="mn">O</span> step over, <span class="mn">F11</span> / <span class="mn">I</span> step in, <span class="mn">Mayús + F11</span> / <span class="mn">U</span> step out.</p>
+<p>La ROM del ZX Spectrum es © 1982 Sinclair Research Ltd, hoy de Amstrad: «Amstrad have kindly given their permission for the redistribution of their copyrighted material but retain that copyright».</p>
+</div>
+<div class="legend" id="lgCA" style="display:none">
+<p>Arriba hay tres zonas. A la izquierda, la pila de la calculadora, con el último valor arriba: cada valor son 5 bytes; en naranja, los que acaba de escribir la instrucción anterior, y las flechas HL y DE marcan a qué valor apuntan esos registros. En el centro, el programa de la calculadora que se está ejecutando: la lista de literales que sigue al RST 28h, con el literal en curso resaltado y, si está anidado, dentro de qué función. A la derecha, las seis memorias m0–m5 (a partir de MEM) y BREG, el contador. Abajo, los 40 bits del valor elegido con su formato; clic en otro valor o en una memoria para verlo.</p>
+<p>Cómo funciona: la página teclea PRINT y tu expresión en un Spectrum 48K emulado y graba desde que SCANNING empieza a evaluarla hasta que deja el resultado en la pila. Los números ya están convertidos: LINE-SCAN los convierte al comprobar la sintaxis y los guarda en la línea, tras el byte 0Eh, así que al ejecutar solo se copian a la pila. Los operadores esperan en la pila de la máquina según su prioridad, y cada operación es una llamada a la calculadora: RST 28h, fp-calc-2 (la operación va en B) y end-calc. Las funciones como SIN, LN o SQR son a su vez programas de la calculadora: sus literales salen con sangría (›, ››…).</p>
+<p>«Literal ▶» va al siguiente literal, esté donde esté; «Saltar literal ▶» va al siguiente del mismo nivel o de uno superior, sin entrar en los programas anidados. Los literales salen también en el listado, como líneas DEFB, en morado mientras se ejecutan. Colores de la barra: <span style="color:#378ADD">SCANNING</span>, <span style="color:#7F77DD">bucle de la calculadora</span>, <span style="color:#1D9E75">operaciones</span> e <span style="color:#888780">interrupción</span>; marcas azules: números que entran en la pila; rojas: operaciones.</p>
+<p>El conversor usa la propia ROM: escribe PRINT y el número, deja que LINE-SCAN lo convierta y lee los 5 bytes que ha guardado. Así se ve que DEC-TO-FP no siempre redondea bien: 0.1 queda en 7D 4C CC CC CC (lo exacto sería 7D 4C CC CC CD) y 0.25, en 7E 7F FF FF FF en vez de 7F 00 00 00 00.</p>
 <p>Atajos: <span class="mn">espacio</span> reproduce o pausa, <span class="mn">← →</span> paso a paso, <span class="mn">Mayús + ← →</span> eventos, <span class="mn">Inicio</span> vuelve al principio. Depurador: <span class="mn">F8</span> / <span class="mn">C</span> continuar, <span class="mn">F9</span> / <span class="mn">B</span> breakpoint, <span class="mn">F10</span> / <span class="mn">O</span> step over, <span class="mn">F11</span> / <span class="mn">I</span> step in, <span class="mn">Mayús + F11</span> / <span class="mn">U</span> step out.</p>
 <p>La ROM del ZX Spectrum es © 1982 Sinclair Research Ltd, hoy de Amstrad: «Amstrad have kindly given their permission for the redistribution of their copyrighted material but retain that copyright».</p>
 </div>
@@ -1036,6 +1055,10 @@ CFG.ed={name:'EDITOR',art:'la traza',dem:'esta traza',bmx:'FFh',bpk:'edb-bp',top
  h1:'El teclado y el editor paso a paso',sub:'Escribe una línea BASIC: la página la teclea en un Spectrum 48K emulado, tecla a tecla, y graba todo lo que hace la ROM: la interrupción que lee el teclado, el bucle que espera la tecla y el editor que la añade a la línea, hasta el ENTER.',
  rth:'ROM 48K · instrucciones que ejecutan el teclado y el editor (listado generado a partir de la traza)',fw:'',flT:['Tecla ▶','Siguiente pulsación del teclista virtual'],biT:['Interrupción ▶','Siguiente interrupción: MASK-INT y KEYBOARD'],byl:'Traza',
  fin:d=>d.ok?'La línea está tecleada: el editor ha vuelto a MAIN-EXEC con ella en E_LINE.':'La traza ha terminado sin acabar la línea: '+(d.err||'se ha cortado')+'.',tag:d=>d.ok?'línea tecleada':'incompleta'};
+CFG.ca={name:'CALCULADORA',art:'la traza',dem:'esta traza',bmx:'FFh',bpk:'cab-bp',top:'',head:'',line:'',futA:.2,fl:[],bi:[],
+ h1:'La calculadora de la ROM paso a paso',sub:'El formato de 5 bytes de los números y cómo SCANNING y la calculadora (RST 28h) evalúan una expresión con la pila. Escribe una expresión: la página la ejecuta como PRINT en un Spectrum 48K emulado y la graba literal a literal.',
+ rth:'ROM 48K · instrucciones que ejecutan SCANNING y la calculadora, con los literales como DEFB (listado generado a partir de la traza)',fw:'',flT:['Literal ▶','Siguiente literal de la calculadora, a cualquier profundidad'],biT:['Saltar literal ▶','Siguiente literal del mismo nivel o superior, sin entrar en los programas anidados'],byl:'Traza',
+ fin:d=>d.ok?'La expresión está evaluada: el resultado queda en lo alto de la pila de la calculadora.':'La evaluación termina con el error '+d.err+'.',tag:d=>d.ok?'evaluada':'error'};
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 let MODE='ld',M=CFG.ld;
 
@@ -1045,18 +1068,18 @@ function fit(){const r=cv.getBoundingClientRect();W=r.width||1200;H=r.height||20
 fit();window.addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(cv);
 let tp=16;
 cv.title='Clic: ir a ese punto · arrastrar: desplazar · rueda: zoom · Mayús + rueda: desplazar · doble clic: zoom normal';cv.style.cursor='crosshair';
-cv.addEventListener('wheel',e=>{e.preventDefault();if(MODE==='ed')return;if(MODE==='gr'){grZf=Math.max(3,Math.min(40,Math.round(grZf*(e.deltaY<0?1.25:0.8))));return}const r=cv.getBoundingClientRect(),mx=e.clientX-r.left;setFollow(false);if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){const d=e.shiftKey?e.deltaY:e.deltaX;viewL=clampV(viewL+d*tp*1.5);return}const tm=viewL+mx*tp;tp=Math.min(tpMax(),Math.max(1,tp*Math.exp(e.deltaY*0.0015)));viewL=clampV(tm-mx*tp)},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(MODE==='ed'||MODE==='ca')return;if(MODE==='gr'){grZf=Math.max(3,Math.min(40,Math.round(grZf*(e.deltaY<0?1.25:0.8))));return}const r=cv.getBoundingClientRect(),mx=e.clientX-r.left;setFollow(false);if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){const d=e.shiftKey?e.deltaY:e.deltaX;viewL=clampV(viewL+d*tp*1.5);return}const tm=viewL+mx*tp;tp=Math.min(tpMax(),Math.max(1,tp*Math.exp(e.deltaY*0.0015)));viewL=clampV(tm-mx*tp)},{passive:false});
 let hoverX=null,cvDrag=null,clickTimer=null,viewL=0,follow=true;
 // La vista nunca sale de la cinta: [0, final]. Alejamiento máximo = la cinta entera en el ancho.
 function tpMax(){return Math.max(1,(S?sbTotal():W)/W)}
 function clampV(v){const T=S?sbTotal():0;return Math.min(Math.max(v,0),Math.max(0,T-W*tp))}
 function setFollow(v){follow=v;const fw=document.getElementById('fw');if(fw)fw.checked=v}
-cv.addEventListener('pointerdown',e=>{if(e.button!==0||MODE==='gr'||MODE==='ed')return;const r=cv.getBoundingClientRect();cvDrag={x:e.clientX,v:viewL,moved:false,rx:e.clientX-r.left};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointerdown',e=>{if(e.button!==0||MODE==='gr'||MODE==='ed'||MODE==='ca')return;const r=cv.getBoundingClientRect();cvDrag={x:e.clientX,v:viewL,moved:false,rx:e.clientX-r.left};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();hoverX=e.clientX-r.left;if(cvDrag){const dx=e.clientX-cvDrag.x;if(Math.abs(dx)>4)cvDrag.moved=true;if(cvDrag.moved){setFollow(false);const v=cvDrag.v-dx*tp,c=clampV(v);viewL=c;if(c!==v){cvDrag.v=c;cvDrag.x=e.clientX}cv.style.cursor='grabbing'}}});
-cv.addEventListener('pointerup',e=>{if(MODE==='ed'){if(e.button===0){const r=cv.getBoundingClientRect();edClick(e.clientX-r.left,e.clientY-r.top)}return}if(MODE==='gr'){if(e.button===0){const r=cv.getBoundingClientRect();grClick(e.clientX-r.left,e.clientY-r.top)}return}if(cvDrag&&!cvDrag.moved){const t=viewL+cvDrag.rx*tp;clearTimeout(clickTimer);clickTimer=setTimeout(()=>{setFollow(false);seek(t)},230)}cvDrag=null;cv.style.cursor='crosshair'});
+cv.addEventListener('pointerup',e=>{if(MODE==='ca'){if(e.button===0){const r=cv.getBoundingClientRect();caClick(e.clientX-r.left,e.clientY-r.top)}return}if(MODE==='ed'){if(e.button===0){const r=cv.getBoundingClientRect();edClick(e.clientX-r.left,e.clientY-r.top)}return}if(MODE==='gr'){if(e.button===0){const r=cv.getBoundingClientRect();grClick(e.clientX-r.left,e.clientY-r.top)}return}if(cvDrag&&!cvDrag.moved){const t=viewL+cvDrag.rx*tp;clearTimeout(clickTimer);clickTimer=setTimeout(()=>{setFollow(false);seek(t)},230)}cvDrag=null;cv.style.cursor='crosshair'});
 cv.addEventListener('pointercancel',()=>{cvDrag=null;cv.style.cursor='crosshair'});
 cv.addEventListener('pointerleave',()=>{hoverX=null});
-cv.addEventListener('dblclick',()=>{if(MODE==='ed')return;if(MODE==='gr'){grFocus=null;grZf=10;return}clearTimeout(clickTimer);tp=16;setFollow(true)});
+cv.addEventListener('dblclick',()=>{if(MODE==='ed'||MODE==='ca')return;if(MODE==='gr'){grFocus=null;grZf=10;return}clearTimeout(clickTimer);tp=16;setFollow(true)});
 const V=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const SP=[40,100,250,600,1500,4000,10000,35000,100000,350000,3500000];
 const SPEC={0:'#000000',1:'#1F4FD0',2:'#C8322B',3:'#B0309F',4:'#2E9E3E',5:'#2FB5C8',6:'#E3CF2A',7:'#D9D9D9'};
@@ -1480,7 +1503,7 @@ function grClick(px,py){const p=grPixAt(px,py);if(!p)return;
  const k=grPixIdx.get(p.x+','+p.y);if(k!==undefined){grFocus=null;const P2=S.PIX[k];goTo(Rt[P2.i]);note('Píxel ('+p.x+', '+p.y+'): PLOT-SUB lo pinta aquí'+(k?' (es el '+(k+1)+'.º de esta traza)':' (el primero de la traza)'))}
  else{grFocus={x:p.x,y:p.y,k:-1};note('El píxel ('+p.x+', '+p.y+') no se pinta en esta traza. Doble clic para volver a seguirla.')}}
 function grSetup(){ // activa o desactiva las piezas de las pestañas con emulador
- const g=MODE==='gr'||MODE==='ed',e=MODE==='ed';document.body.classList.toggle('grm',g);
+ const g=MODE==='gr'||MODE==='ed'||MODE==='ca',e=MODE==='ed',c=MODE==='ca';['caRow','fmtw'].forEach(id=>$(id).style.display=c?'':'none');document.body.classList.toggle('grm',g);
  ['grRow','calcw'].forEach(id=>$(id).style.display=MODE==='gr'?'':'none');['edRow','edw'].forEach(id=>$(id).style.display=e?'':'none');$('regsGR').style.display=g?'':'none';
  ['regs','lrow','barbox','sbth'].forEach(id=>{const x=$(id);if(x)x.style.display=g?'none':''});
  const fwl=$('fw').parentElement;fwl.style.display=g?'none':'';fit()}
@@ -1789,6 +1812,320 @@ function edRunLine(){const src=$('edl').value;let R=edRun(src),msg='';if(R.err){
  $('edgx').disabled=!edHasGr(R.line);return !msg}
 function edNextKey(){const i=idxAt(now);for(const k of EDR.PR)if(k.i>i){goTo(Rt[k.i]);return}note('No hay más pulsaciones.')}
 function edNextInt(){const i=idxAt(now);for(const k of EDR.INTI)if(k>i){goTo(Rt[k]);return}note('No hay más interrupciones.')}
+// ---------- pestaña de la calculadora: traza de SCANNING y de cada literal ----------
+const CAENT=new Set([0x335B,0x335E,0x3362]); // CALCULATE, GEN-ENT-1, GEN-ENT-2: entradas a la calculadora con CALL
+const CAOPS={0x0F:'+',0x03:'−',0x04:'×',0x05:'/',0x06:'↑',0x07:'OR',0x08:'AND',0x09:'<=',0x0A:'>=',0x0B:'<>',0x0C:'>',0x0D:'<',0x0E:'=',0x1B:'− (signo)',0x30:'NOT'};
+function caOpName(c){const k=c&0x3F;return CAOPS[k]||litName(k)[0].toUpperCase()}
+function caScreenRow(m,row){let s='';for(let c=0;c<32;c++){const bs=[];for(let y=0;y<8;y++){const yy=row*8+y;bs.push(m[0x4000|((yy&0xC0)<<5)|((yy&7)<<8)|((yy&0x38)<<2)|c])}
+  let ch='?';for(let k=0;k<96;k++){let ok=true;for(let y=0;y<8;y++)if(GRROM[0x3D00+k*8+y]!==bs[y]){ok=false;break}if(ok){ch=k===95?'©':String.fromCharCode(32+k);break}}s+=ch}return s.replace(/ +$/,'')}
+// inyecta "PRINT expresión" y la ejecuta; tr=false solo para convertir números (para en el primer SCANNING)
+function caInject(src){const line=grTokenize(src);if(typeof line==='string')return line;
+ if(!GR)grBoot();const mem=GR.mem,z=GR.z;mem.set(GR.boot);GR.keys.forEach(k=>z[k]=GR.st[k]);
+ const r16=a=>mem[a]|(mem[a+1]<<8),w16=(a,v)=>{mem[a]=v&255;mem[a+1]=(v>>8)&255};
+ const el=r16(0x5C59),n=line.length;for(let k=0;k<n;k++)mem[el+k]=line[k];mem[el+n]=0x0D;mem[el+n+1]=0x80;
+ for(const a of [0x5C61,0x5C63,0x5C65])w16(a,r16(a)+n);w16(0x5C5B,el+n);mem[0x5C08]=0x0D;mem[0x5C3B]|=0x20;return line}
+// conversión con la propia ROM: los 5 bytes que LINE-SCAN deja tras los dígitos
+function caRomFP(txt){const s=String(txt).trim();if(!/^[0-9.]+(E[+-]?[0-9]+)?$/i.test(s))return{err:'Escribe un número sin signo, como 1.5, 0.1 o 1E10 (el signo menos es una operación aparte).'};
+ const line=caInject('PRINT '+s.toUpperCase());if(typeof line==='string')return{err:line};
+ const mem=GR.mem,z=GR.z;let steps=0;
+ while(steps<3000000){const pc=z.pc;if(pc===0x24FB&&(mem[0x5C3B]&0x80)){const el=mem[0x5C59]|(mem[0x5C5A]<<8);for(let q=el;q<el+80;q++)if(mem[q]===0x0E)return{b:Array.from(mem.slice(q+1,q+6))};break}if(pc===0x0008){const ra=mem[z.sp]|(mem[(z.sp+1)&65535]<<8);return{err:'La ROM no lo acepta: '+grReport(mem[ra])+'.'}}if(pc===0x15D4&&steps>0)break;z.step();steps++}
+ const er=mem[0x5C3A];return{err:er!==255?'La ROM no lo acepta: '+grReport(er)+'.':'La ROM no lo ha convertido.'}}
+function caRun(expr){
+ const src='PRINT '+expr;const line=caInject(src);if(typeof line==='string')return{err:line};
+ grAlloc();const mem=GR.mem,z=GR.z;
+ let WN=0,Wcap=1<<17,Wi=new Uint32Array(Wcap),Wa=new Uint16Array(Wcap),Wo=new Uint8Array(Wcap),Wn=new Uint8Array(Wcap);
+ let N=0,memStart=null,tAcc=0,seg=null,done=null,frames=[],steps=0,trunc=false,lastPc=-1;
+ GR.hooks.write=(a,o,v)=>{if(!seg)return;if(WN>=Wcap){Wcap*=2;const g=(A,T)=>{const B=new T(Wcap);B.set(A);return B};Wi=g(Wi,Uint32Array);Wa=g(Wa,Uint16Array);Wo=g(Wo,Uint8Array);Wn=g(Wn,Uint8Array)}Wi[WN]=N;Wa[WN]=a;Wo[WN]=o;Wn[WN]=v;WN++};
+ const LITS=[],SNUM=[],OPS=[],CPOP=[],INTI=[],TOBS=new Map(),X=GRX;
+ const calcDepth=()=>{let d=0;for(const f of frames)if(f.kind==='calc')d++;return d};
+ while(steps<40000000){
+  const pc=z.pc;
+  if(pc===0x15D4&&steps>0)break;
+  if(!seg&&!done&&pc===0x24FB&&(mem[0x5C3B]&0x80)){seg={i0:0,sp:z.sp,t0:0};memStart=mem.slice();frames=[]}
+  if(seg){
+   if(N>=GRCAP){trunc=true;seg.i1=N;done=seg;seg=null;break}
+   if(pc===0x336C){const d=calcDepth(),via=lastPc===0x33A7,a=via?-1:((((z.h<<8)|z.l)-1)&65535);let ps=-1;for(let q=frames.length-1;q>=0;q--)if(frames[q].kind==='calc'){ps=frames[q].start;break}LITS.push({i:N,v:z.a,a,d,b:via,ps});if(a>=0)for(let q=frames.length-1;q>=0;q--)if(frames[q].kind==='calc'){frames[q].lit=a+1;break}}
+   if(pc===0x33B4&&calcDepth()===0)SNUM.push({i:N,src:(z.h<<8)|z.l});
+   if(pc===0x2735)OPS.push({i:N,d:z.d,e:z.e,b:z.b,c:z.c});
+   Rt[N]=tAcc;X.AD[N]=pc;RA[N]=z.a;X.F[N]=z.f;RF[N]=((z.f>>6)&1)|((z.f&1)<<1);RB[N]=z.b;RC[N]=z.c;RD[N]=z.d;RE[N]=z.e;RH[N]=z.h;RL[N]=z.l;
+   X.A2[N]=z.a_;X.F2[N]=z.f_;X.B2[N]=z.b_;X.C2[N]=z.c_;X.D2[N]=z.d_;X.E2[N]=z.e_;X.H2[N]=z.h_;X.L2[N]=z.l_;RX[N]=z.ix;X.IY[N]=z.iy;X.SP[N]=z.sp;
+   RDp[N]=Math.min(255,frames.length);let lit=0,inInt=false,inCalc=false;
+   for(let q=frames.length-1;q>=0;q--){const fr=frames[q];if(fr.kind==='int')inInt=true;if(fr.kind==='calc'){inCalc=true;if(!lit&&fr.lit)lit=fr.lit}}
+   X.LIT[N]=lit;
+   // 0 otra cosa, 1 bucle de la calculadora, 2 operaciones, 3 SCANNING, 5 interrupción
+   X.CAT[N]=inInt?5:(pc>=0x335B&&pc<0x33A9)||pc===0x0028||(pc>=0x369B&&pc<0x36A0)?1:inCalc||(pc>=0x2D28&&pc<0x386E)?2:(pc>=0x24FB&&pc<0x2D28)?3:0;
+   N++}
+  const op=mem[pc],spb=z.sp,tb=z.t;
+  const res=z.step();steps++;lastPc=pc;
+  if(seg){const dt=z.t-tb;tAcc+=dt;
+   if(res!==2){const o=TOBS.get(pc);if(!o)TOBS.set(pc,new Set([dt]));else if(o.size<4)o.add(dt)}
+   if(res===2){frames.push({sp:z.sp,kind:'int',i:N-1});INTI.push(N)}
+   else if(z.sp===((spb-2)&65535)&&(op===0xCD||(op&0xC7)===0xC4||(op&0xC7)===0xC7)){const tgt=z.pc;frames.push({sp:z.sp,kind:op===0xEF||CAENT.has(tgt)?'calc':'call',i:N-1,lit:0,to:tgt,start:mem[z.sp]|(mem[(z.sp+1)&65535]<<8)})}
+   while(frames.length&&frames[frames.length-1].sp<z.sp&&!(frames[frames.length-1].sp>0xFF00&&z.sp<0x100)){const f=frames.pop();if(f.kind==='calc')CPOP.push({i:N,d:calcDepth()+1,from:f.i})}
+   if(z.pc===0x0008){seg.i1=N;seg.t1=tAcc;seg.err=mem[(pc+1)&65535];done=seg;seg=null}
+   else if(z.sp>seg.sp){seg.i1=N;seg.t1=tAcc;done=seg;seg=null;
+    const end=mem[0x5C65]|(mem[0x5C66]<<8);done.res=Array.from(mem.slice(end-5,end));done.stkTop=end-5}}
+ }
+ if(seg){seg.i1=N;done=seg;seg=null}
+ GR.hooks.write=null;
+ const errnr=mem[0x5C3A];
+ if(!N)return{err:errnr!==255?'El Spectrum da el error '+grReport(errnr)+' (o hay un error de sintaxis).':'Esa expresión no llega a evaluarse.'};
+ const printed=errnr===255?caScreenRow(mem,0):'';
+ return{N,LITS,SNUM,OPS,CPOP,INTI,TOBS,memStart,W:{n:WN,i:Wi,a:Wa,o:Wo,v:Wn},trunc,errnr,tEnd:tAcc,src,expr,line,seg:done,printed,segs:[],PIX:[]}}
+// ---------- formato de los números ----------
+function caExact(v){ // forma de 5 bytes con redondeo exacto (para comparar con la de la ROM)
+ if(Number.isInteger(v)&&Math.abs(v)<=65535){const u=v<0?65536+v:v;return[0,v<0?0xFF:0,u&255,(u>>8)&255,0]}
+ if(v===0)return[0,0,0,0,0];const neg=v<0;let a=Math.abs(v),e=Math.floor(Math.log2(a))+1;let m=a/Math.pow(2,e);if(m>=1){m/=2;e++}if(m<0.5){m*=2;e--}
+ let M=Math.round(m*4294967296);if(M>=4294967296){M/=2;e++}
+ if(e+128>255||e+128<1)return null;
+ return[e+128,((M>>>24)&0x7F)|(neg?0x80:0),(M>>>16)&255,(M>>>8)&255,M&255]}
+const caBits=(b,n=8)=>b.toString(2).padStart(n,'0');
+function caNum(v,dig=12){if(!isFinite(v))return '?';if(v===0)return '0';const a=Math.abs(v);let s=a>=1e-5&&a<1e12?String(+v.toPrecision(dig)):v.toExponential(dig-1).replace(/\.?0+e/,'e');return s.replace('.',',').replace(/^-/,'−')}
+function caFmt(b){ // explicación de 5 bytes, en líneas
+ const v=fpVal(b,0),hx=b.map(x=>hx2(x).slice(0,2)).join(' ');const L=[];
+ if(b[0]===0){const neg=b[1]===0xFF,u=b[2]|(b[3]<<8);
+  L.push(['bytes',hx+'   → entero pequeño (el primer byte es 0)']);
+  L.push(['signo',hx2(b[1])+' → '+(b[1]===0xFF?'negativo':b[1]===0?'positivo':'¿?')]);
+  L.push(['número',hx2(b[3]).slice(0,2)+hx2(b[2]).slice(0,2)+'h = '+u+(neg?' → '+u+' − 65536 = '+caNum(u-65536)+' (complemento a dos)':'')+'; el byte bajo va primero']);
+  L.push(['valor',caNum(v)]);return L}
+ const e=b[0]-128,neg=!!(b[1]&0x80),M=(((b[1]|0x80)<<24)>>>0)+(b[2]<<16)+(b[3]<<8)+b[4],m=M/4294967296;
+ L.push(['bytes',hx+'   → coma flotante']);
+ L.push(['exponente',hx2(b[0])+' = '+b[0]+' → '+b[0]+' − 128 = '+caNum(e)+', es decir, × 2^'+e]);
+ L.push(['signo','bit 7 del segundo byte = '+(neg?1:0)+' → '+(neg?'negativo':'positivo')]);
+ L.push(['mantisa','1'+caBits(b[1]&0x7F,7)+' '+caBits(b[2])+' '+caBits(b[3])+' '+caBits(b[4])]);L.push(['','(el primer 1 no se guarda: en su lugar va el signo)']);
+ L.push(['','= 0,'+'1'+caBits(b[1]&0x7F,7)+caBits(b[2])+caBits(b[3])+caBits(b[4]).replace(/0+$/,'')+' en binario = '+caNum(m,12)]);
+ L.push(['valor',(neg?'−':'')+caNum(m,12)+' × 2^'+e+' = '+caNum(v,12)]);return L}
+// ---------- pestaña de la calculadora: comentarios, listado y eventos ----------
+Object.assign(GRCOM,{
+ 0x0028:'FP-CALC: entra en la calculadora; los literales van detrás del RST',
+ 0x2D7F:'INT-FETCH: C = byte de signo, DE = el entero',0x2D83:'complemento a dos si es negativo…',0x2D8B:'DE = el número sin signo',
+ 0x2D8E:'INT-STORE: guarda C (signo) y DE como entero pequeño',0x2D8F:'primer byte 0: entero pequeño',0x2D92:'byte de signo',0x2D95:'complemento a dos si es negativo',0x2D9E:'quinto byte 0',
+ 0x2F9B:'PREP-ADD: A = exponente; el primer byte pasa a ser el de signo',0x2F9F:'el número es 0: no hay nada que preparar',0x2FA1:'¿negativo?',0x2FA3:'repone el 1 implícito de la mantisa',0x2FAF:'NEG-BYTE: complemento a dos de los 5 bytes',
+ 0x2FBA:'FETCH-TWO: reparte los dos números entre los registros normales y los alternativos',
+ 0x2FDD:'SHIFT-FP: con diferencia 0 no hay que desplazar',0x2FDF:'más de 32 bits: el número desaparece',0x2FE4:'B = bits a desplazar',0x2FE5:'ONE-SHIFT: desplaza los 5 bytes un bit a la derecha',0x2FF1:'tantas veces como diga B',0x2FF5:'redondea con el bit que se ha caído',0x2FF9:'ADDEND-0: el sumando queda en 0',
+ 0x3004:'ADD-BACK: suma el acarreo al byte de la derecha',
+ 0x300F:'subtract: cambia el signo del segundo número…',0x3013:'…y sigue con la suma',
+ 0x3014:'addition: ¿alguno no es entero pequeño (primer byte ≠ 0)?',0x3016:'sí: suma completa en coma flotante',0x301C:'DE = el primer entero',0x3022:'A = byte de signo del segundo',0x3024:'BC = el segundo entero',
+ 0x3029:'la suma de 16 bits',0x302B:'suma los bytes de signo con el acarreo…',0x302D:'…A ≠ 0 si el resultado no cabe',0x302F:'no cabe: a la suma completa',0x3031:'byte de signo del resultado (00 o FFh)',0x3032:'guarda el resultado como entero pequeño',
+ 0x303E:'FULL-ADDN: RE-ST-TWO pasa los dos a coma flotante',0x3046:'PREP-ADD del primero',0x3049:'B = su exponente',0x304B:'PREP-ADD del segundo',0x304E:'C = su exponente',0x304F:'el de exponente menor será el que se desplace',
+ 0x3056:'diferencia de exponentes = bits que hay que desplazar',0x3057:'FETCH-TWO: los dos números a los registros',0x305A:'SHIFT-FP: desplaza a la derecha el de exponente menor',0x305F:'el exponente del resultado es el mayor',
+ 0x3063:'suma los dos bytes de la derecha…',0x3066:'…y los de la izquierda con acarreo',0x3069:'bytes de signo y acarreo: ¿se ha desbordado?',0x3076:'se ha desbordado: un bit a la derecha…',0x3079:'…y el exponente sube 1',
+ 0x307C:'TEST-NEG: signo del resultado',0x3084:'positivo: no hay que complementar',0x3086:'negativo: complemento a dos para volver a signo y módulo',0x30A6:'a normalizar',
+ 0x30A9:'HL-MULT: HL = HL × DE en 16 bits (acarreo si no cabe)',0x30AA:'16 pasadas, una por bit',0x30B1:'dobla el resultado',0x30B9:'si el bit vale 1, suma DE',
+ 0x30C0:'PREP-M/D: ¿es 0? El signo del resultado se va formando en A',
+ 0x30CA:'multiply: ¿alguno no es entero pequeño?',0x30CC:'sí: multiplicación larga',0x30D1:'INT-FETCH del primero',0x30D7:'INT-FETCH del segundo',0x30DA:'signo del resultado: iguales dan +, distintos dan −',0x30DE:'HL-MULT: multiplicación de 16 bits',0x30E3:'no cabe: multiplicación larga',0x30EA:'INT-STORE: el resultado, como entero pequeño',
+ 0x30F0:'MULT-LONG: los dos a coma flotante',0x3104:'FETCH-TWO',0x3110:'33 pasadas: un bit del multiplicador cada vez',0x3114:'MLT-LOOP: si el bit era 1, suma el multiplicando',0x311B:'NO-ADD: desplaza el resultado a la derecha',0x3125:'STRT-MLT: saca el siguiente bit del multiplicador',
+ 0x3136:'el exponente del resultado es la suma de los dos…',0x313B:'…menos 80h, para que siga en exceso 128',0x3155:'TEST-NORM: ¿hay que normalizar?',
+ 0x316C:'NORMALISE: desplaza a la izquierda hasta que el primer bit de la mantisa sea 1',0x317F:'cada desplazamiento resta 1 al exponente',0x3186:'NORML-NOW: redondea con el bit sobrante',
+ 0x3195:'OFLOW-CLR: guarda la mantisa…',0x319C:'…y pone el signo en el bit 7 del segundo byte',0x31AD:'REPORT-6: Number too big',
+ 0x31AF:'division: los dos en coma flotante',0x31B4:'prepara el divisor…',0x31B7:'…si es 0, error 6',0x31BA:'prepara el dividendo; si es 0, el resultado es 0',0x31CE:'B cuenta 33 pasadas (de DFh a FFh)',0x31D2:'DIV-LOOP: un bit del cociente en cada pasada',
+ 0x3293:'RE-ST-TWO: pasa a coma flotante los dos números',0x3297:'re-stack: si el primer byte no es 0, ya está en coma flotante',0x329B:'INT-FETCH: el entero',0x32A3:'exponente de partida 91h (hasta 16 bits)',0x32B2:'RSTK-LOOP: desplaza a la izquierda hasta encontrar el primer 1…',0x32B3:'…restando 1 al exponente cada vez',
+ 0x335B:'CALCULATE: HL = último valor, DE = STKEND',0x335E:'GEN-ENT-1: BREG = B (operación o contador)',0x3362:'GEN-ENT-2: la dirección de los literales pasa a HL\'',0x3365:'RE-ENTRY: STKEND = DE',0x3369:'juego alternativo: HL\' apunta al literal',0x336A:'A = el literal',0x336B:'HL\' al siguiente',
+ 0x336C:'SCAN-ENT: A = literal que hay que hacer',0x336E:'del 00h al 3Dh, literales simples',0x3371:'80h y más: series, constantes y memorias, con parámetro',0x3380:'FIRST-3D: ¿operación de un solo número?',0x3384:'de dos números: HL = el primero…',0x3388:'…y DE = el segundo (el último valor)',
+ 0x338C:'DOUBLE-A: cada entrada de la tabla ocupa 2 bytes',0x338E:'tabla de direcciones de los literales (32D7h)',0x3394:'DE = dirección de la rutina',0x3397:'al terminar, la rutina volverá a RE-ENTRY',0x339B:'la rutina, en la pila…',0x339D:'B = BREG',0x33A1:'…y RET salta a ella (delete es solo este RET)',
+ 0x33A2:'fp-calc-2: la operación viene en BREG',0x33A3:'A = la operación',0x33A7:'a SCAN-ENT, como si fuera un literal',
+ 0x33A9:'TEST-5-SP: ¿caben 5 bytes más?',0x33B4:'STACK-NUM: DE = STKEND, el destino',0x33B8:'MOVE-FP: copia los 5 bytes',0x33BB:'STKEND sube 5',
+ 0x33C0:'duplicate / MOVE-FP: comprueba que hay sitio…',0x33C3:'…y copia 5 bytes de HL a DE',
+ 0x33C6:'stk-data: HL = DE, el destino',0x33C8:'STK-CONST: ¿hay sitio?',0x33D0:'bits 7 y 6: cuántos bytes de mantisa siguen (1 a 4)',0x33D7:'bits 5 a 0: el exponente − 50h…',0x33DA:'…si son 0, el exponente va en el byte siguiente',0x33DE:'FORM-EXP: exponente = valor + 50h',0x33E8:'copia los bytes de mantisa',0x33F1:'STK-ZEROS: rellena con ceros hasta 5 bytes',
+ 0x3406:'LOC-MEM: HL = base + 5 × n',0x340F:'get-mem: HL = MEM, la zona de memorias',0x3413:'la memoria n',0x3416:'la copia a la pila',
+ 0x341B:'stk-con: constante de la tabla de 32C5h',0x342D:'st-mem: el último valor…',0x342F:'HL = MEM',0x3432:'la memoria n',0x3436:'…se copia en ella (la pila no cambia)',
+ 0x343C:'exchange: 5 bytes',0x343E:'SWAP-BYTE: intercambia un byte de cada número',
+ 0x346A:'abs: B = FFh',0x346E:'negate: si es 0, se queda igual',0x3472:'B = 00h para negate',0x3474:'¿entero pequeño?',0x347A:'coma flotante: basta con tocar el bit de signo',0x3483:'INT-CASE: entero pequeño, complemento a dos',
+ 0x3492:'sgn: 0 se queda en 0',0x349B:'bit de signo al acarreo',0x34A0:'apila 1 o −1',0x34E9:'TEST-ZERO: carry = 1 si el número es 0',
+ 0x369B:'end-calc: descarta la vuelta a RE-ENTRY',0x369D:'la dirección que sigue a los literales…',0x369F:'…y vuelve allí, al código Z80'});
+const CACAT={0:'cx',1:'cd',2:'co',3:'cs',5:'ci'};
+let CAR=null;
+function caStack(i){return grCalcStack(grMemTo(i))}
+function caStTxt(st){if(!st.length)return '[vacía]';const s=st.slice(-5).map(e=>caNum(e.v,10));return '['+(st.length>5?'… ':'')+s.join(' · ')+']'}
+const caHex=b=>b.map(x=>hx2(x).slice(0,2)).join(' ');
+const caExpo=v=>v===0?0:Math.floor(Math.log2(Math.abs(v)))+129;
+function caLitText(l,before,after,first,nextLit){
+ const v=l.v,n=before.length,A=before[n-2],B=before[n-1],top=after[after.length-1],nm=litName(v);
+ const isInt=e=>e&&e.b[0]===0;
+ if(v===0x0F||v===0x03){if(!A||!B)return nm[1];let t=v===0x03?'Resta el último valor del penúltimo: subtract cambia el signo del último y sigue por la suma. ':'Suma los dos últimos valores. ';
+  if(isInt(A)&&isInt(B))t+=isInt(top)?'Los dos son enteros pequeños: la ROM suma los dos números de 16 bits y los bytes de signo con el acarreo. No hay desbordamiento, así que el resultado sigue siendo un entero pequeño.':'Los dos son enteros pequeños, pero el resultado se sale de −65535…65535: se pasan a coma flotante y se hace la suma completa.';
+  else{const e1=caExpo(A.v),e2=caExpo(v===0x03?-B.v:B.v),d=Math.abs(e1-e2);t+='Hay números en coma flotante: los enteros pasan a la forma completa, PREP-ADD separa los exponentes ('+hx2(e1)+' y '+hx2(e2)+'): '+(d===0?'los exponentes ya son iguales, así que no hay que desplazar nada':'SHIFT-FP desplaza la mantisa del menor '+(d>32?'más de 32 bits: se pierde entero, y el resultado es el otro número':d+' '+(d===1?'bit':'bits')+' a la derecha para igualar los exponentes'))+'. Luego se suman las mantisas de 32 bits (en complemento a dos si hay negativos) y se normaliza.'}
+  return t}
+ if(v===0x04){if(!A||!B)return nm[1];if(isInt(A)&&isInt(B))return isInt(top)?'Multiplica los dos últimos valores. Son enteros pequeños y el producto cabe en 16 bits: lo hace HL-MULT, sumando y desplazando 16 veces.':'Multiplica los dos últimos valores. Son enteros pequeños, pero el producto no cabe en 16 bits: se pasan a coma flotante y se hace la multiplicación larga.';
+  return 'Multiplica los dos últimos valores en coma flotante: se suman los exponentes y las mantisas se multiplican con 33 pasadas de sumar y desplazar; después se normaliza.'}
+ if(v===0x05){if(B&&B.v===0)return 'Divide el penúltimo entre el último, pero el divisor es 0: error 6 Number too big.';return 'Divide el penúltimo entre el último. Siempre en coma flotante, aunque salga exacto: se restan los exponentes y la mantisa del cociente sale bit a bit, con 33 pasadas de restar y desplazar.'}
+ if(v===0x1B||v===0x2A){const w=v===0x1B?'Cambia el signo del último valor. ':'Valor absoluto del último valor. ';if(!B)return w;if(B.v===0)return w+'Es 0: se queda igual.';return w+(isInt(B)?'Es un entero pequeño: se rehace en complemento a dos.':'En coma flotante basta con tocar el bit de signo (bit 7 del segundo byte).')}
+ if(v===0x31)return 'Copia el último valor encima (MOVE-FP: 5 bytes con LDIR).';
+ if(v===0x01)return 'Intercambia los dos últimos valores, byte a byte.';
+ if(v===0x02)return first?'Borra el último valor. La rutina es solo un RET: como el literal cuenta como operación de dos números, DE apunta al último valor y, al volver al bucle, RE-ENTRY hace STKEND = DE y lo deja fuera.':'Borra el último valor.';
+ if(v===0x34)return 'Apila una constante escrita a continuación, comprimida: el primer byte dice cuántos bytes de mantisa siguen y el exponente (menos 50h); los que faltan son 0. Vale '+(top?caNum(top.v,10):'?')+'.';
+ if(v>=0xA0&&v<0xC0)return 'Apila la constante '+(['0','1','0,5','π/2','10'][v&31]||'?')+' de la tabla de 32C5h.';
+ if(v>=0xC0&&v<0xE0)return 'Copia el último valor en la memoria '+(v&31)+' (MEM + 5 × '+(v&31)+'). La pila no cambia.';
+ if(v>=0xE0)return 'Apila una copia de la memoria '+(v&31)+'.';
+ if(v===0x00||v===0x33||v===0x35){const taken=nextLit&&l.a>=0&&nextLit.a!==l.a+2;const w=v===0x00?'Si el último valor no es 0, salta. El valor se borra en cualquier caso (DE apunta a él).':v===0x33?'Salto incondicional dentro de la lista de literales.':'Resta 1 a BREG, el contador, y salta si no ha llegado a 0.';return w+(nextLit?(taken?' Salta.':' No salta.'):'')}
+ if(v===0x36||v===0x37)return '¿Es '+(v===0x36?'menor':'mayor')+' que 0? Cambia el último valor por 1 (sí) o 0 (no).';
+ if(v===0x30)return 'NOT: cambia el último valor por 1 si era 0, y por 0 si no.';
+ if(v>=0x09&&v<=0x0E)return 'Compara los dos últimos valores ('+nm[1]+'): los cambia por 1 si se cumple y 0 si no.';
+ if(v===0x38)return 'Fin del programa de la calculadora: end-calc deja la pila como está y vuelve al código Z80 que sigue a los literales.';
+ if(v===0x3B)return 'La operación no está en la lista de literales: viene en el registro B (BREG). SCANNING lo usa para todos los operadores y funciones, con una sola llamada: RST 28h, fp-calc-2, end-calc.';
+ if(v===0x3D)return 'Pasa el número a la forma completa de coma flotante, aunque sea un entero pequeño.';
+ if(v===0x3A)return 'Quita la parte decimal: redondea hacia 0.';
+ if(v===0x27)return 'Parte entera hacia abajo. Es un programa de la calculadora: usa truncate y, si el número es negativo y tenía decimales, resta 1.';
+ if(v===0x39)return 'Reduce el ángulo a un valor entre −1 y 1, en cuartos de vuelta, para que SIN y COS solo tengan que calcular un tramo.';
+ if(v>=0x80&&v<0xA0)return 'Generador de series: calcula una suma de '+(v&31)+' polinomios de Chebyshev con los coeficientes que van escritos detrás del literal. Es como lo hacen SIN, COS, TAN, ATN, LN y EXP.';
+ if(v===0x28)return 'Raíz cuadrada. La ROM no tiene una rutina propia: la calcula como x ↑ 0,5, es decir, con logaritmo y exponencial. Por eso es lenta.';
+ if(v===0x06)return 'Potencia: x ↑ y se calcula como EXP (y × LN x), con dos series.';
+ if([0x1F,0x20,0x21,0x22,0x23,0x24,0x25,0x26].includes(v))return nm[1].replace(/^./,c=>c.toUpperCase())+'. Es a su vez un programa de la calculadora: sus literales salen con más sangría (›).';
+ return nm[1].replace(/^./,c=>c.toUpperCase())+'.'}
+function caConvNote(m,src,b){if(m[src-1]!==0x0E)return '';let q=src-2,t='';while(q>0&&/[0-9.E+\-]/i.test(String.fromCharCode(m[q]))&&t.length<20){t=String.fromCharCode(m[q])+t;q--}t=t.replace(/^[+\-]+/,'');const v=parseFloat(t);if(!t||!isFinite(v))return '';const ex=caExact(v);if(!ex||ex.join()===b.join())return '';
+ return ' Ojo: el redondeo exacto de '+t+' sería '+caHex(ex)+'. DEC-TO-FP suma la parte decimal cifra a cifra, dividiendo cada una entre 10, 100, 1000…, y esas divisiones no son exactas en binario: se queda en '+caNum(fpVal(b,0),12)+'.'}
+function caBuild(R){
+ GRR=R;CAR=R;const X=GRX,N=R.N,mem=GR.mem;
+ const seen=new Set();for(let i=0;i<N;i++)seen.add(X.AD[i]);
+ const ent=[];seen.forEach(a=>ent.push({a,k:0}));
+ const lits=new Map();for(const L of R.LITS)if(L.a>=0&&!lits.has(L.a)&&!seen.has(L.a))lits.set(L.a,1);
+ lits.forEach((v,a)=>ent.push({a,k:1}));ent.sort((p,q)=>p.a-q.a);
+ GRP=[];const lineOf=new Map();
+ ent.forEach(e=>{const lab=LABA[e.a]||'';lineOf.set(e.a,GRP.length);
+  if(e.k===0){const d=grDis(mem,e.a),ts=R.TOBS.get(e.a);const tt=ts?[...ts].sort((x,y)=>y-x).join('/'):'';GRP.push([hx4(e.a).slice(0,4),lab,d.t,tt,GRCOM[e.a]||''])}
+  else{const n=litLen(mem,e.a),bs=[];for(let k=0;k<n;k++)bs.push(hx2(mem[e.a+k]));const nm=litName(mem[e.a]);
+   let extra='';if(mem[e.a]===0x34){const tmp=new Uint8Array(5);const b=mem[e.a+1];let p=e.a+2,ex=b&0x3F;if(!ex){ex=mem[p++]}tmp[0]=ex+0x50;for(let k=0;k<(b>>6)+1;k++)tmp[1+k]=mem[p+k];extra=': '+fpTxt(fpVal(tmp,0))}
+   GRP.push([hx4(e.a).slice(0,4),lab,'DEFB '+bs.join(','),'',nm[0]+' — '+nm[1]+extra])}});
+ for(let i=0;i<N;i++)Rpc[i]=lineOf.get(X.AD[i]);
+ GRLITL=new Uint16Array(N);for(let i=0;i<N;i++){const la=X.LIT[i];GRLITL[i]=la?(lineOf.has(la-1)?lineOf.get(la-1):0xFFFF):0xFFFF}
+ GRM={mem:R.memStart.slice(),wp:0};grPixIdx=new Map();
+ // final de cada literal
+ const L=R.LITS;L.forEach((l,k)=>{let e=-1;if(l.v===0x38){const p=R.CPOP.find(c=>c.i>l.i&&c.d===l.d);if(p)e=p.i}else{for(let j=k+1;j<L.length;j++)if(L[j].d<=l.d){e=L[j].i;break}if(e<0){const p=R.CPOP.find(c=>c.i>l.i&&c.d===l.d);if(p)e=p.i}}l.e=e<0?N-1:Math.min(e,N-1)});
+ const EV=[],at=i=>Rt[Math.min(i,N-1)],ev=(i,title,text,next,kind)=>EV.push({t:at(i),i,title,text,next:next||'',kind:kind||''});
+ ev(0,'SCANNING evalúa la expresión','PRINT llama a SCANNING (24FBh) para calcular «'+R.expr+'». Se usan dos pilas: los números van a la pila de la calculadora, en memoria entre STKBOT y STKEND, 5 bytes cada uno; las operaciones pendientes, con su prioridad, van a la pila de la máquina (SP). SCANNING empieza dejando en esta un marcador de prioridad 0.','');
+ R.SNUM.forEach((s,k)=>{const m=grMemTo(s.i),b=Array.from(m.slice(s.src,s.src+5)),el=m[0x5C59]|(m[0x5C5A]<<8),inLine=s.src>=el&&s.src<el+200;
+  ev(s.i,'Número a la pila: '+caNum(fpVal(b,0),10),(k===0&&inLine?'Al comprobar la sintaxis, LINE-SCAN dejó detrás de los dígitos el byte 0Eh y el número ya convertido a 5 bytes. Ahora, al ejecutar, S-DECIMAL se salta los dígitos y STACK-NUM copia esos 5 bytes a STKEND, encima de la pila de la calculadora. ':inLine?'STACK-NUM copia los 5 bytes que van tras los dígitos en la línea. ':'STACK-NUM copia el valor de la variable. ')+'Bytes: '+caHex(b)+(b[0]===0?' (entero pequeño).':' (coma flotante).')+caConvNote(m,s.src,b),'','num')});
+ R.OPS.forEach(o=>{const cur=o.b?caOpName(o.c)+' (prioridad '+o.b+')':'el final de la expresión';
+  if(o.d<o.b)ev(o.i,'Operador '+caOpName(o.c)+': espera',o.d===0?'Llega el operador '+caOpName(o.c)+' (prioridad '+o.b+'). Aún no tiene su segundo operando: se guarda en la pila de la máquina, con su prioridad, y se sigue leyendo.':'Llega '+cur+', que manda más que '+caOpName(o.e)+' (prioridad '+o.d+'). Así que '+caOpName(o.e)+' sigue esperando en la pila de la máquina y '+caOpName(o.c)+' se guarda encima.','','op');
+  else if(o.d===0&&o.b===0)ev(o.i,'No quedan operaciones','Se ha llegado al final y en la pila de la máquina solo queda el marcador de prioridad 0: el valor de la expresión es el último de la pila de la calculadora.','','op');
+  else ev(o.i,'Se hace '+caOpName(o.e),'Llega '+cur+', que no manda más que '+caOpName(o.e)+' (prioridad '+o.d+'). Así que ahora se hace '+caOpName(o.e)+((o.e&0x3F)<0x18?' con los dos últimos números':' con el último número')+': SCANNING llama a la calculadora con RST 28h y el literal fp-calc-2, con B = '+hx2(o.e&0x3F)+' ('+litName(o.e&0x3F)[0]+').','','op')});
+ const seenLit=new Set();
+ L.forEach((l,k)=>{if(l.d===1&&(l.v===0x3B||l.v===0x38)&&seenLit.has(l.v))return;const first=!seenLit.has(l.v);seenLit.add(l.v);
+  const b4=caStack(l.i),af=caStack(l.e),nm=litName(l.v),ind='›'.repeat(Math.max(0,l.d-1));
+  const nextLit=L.slice(k+1).find(x=>x.d===l.d);
+  ev(l.i,(ind?ind+' ':'')+nm[0]+' ('+hx2(l.v)+(l.b?', vía B':'')+')',caLitText(l,b4,af,first,nextLit)+' Pila: '+caStTxt(b4)+' → '+caStTxt(af)+'.',l.d===1&&l.v===0x3B&&first?'Ahora la operación de verdad, con el código que hay en B.':'','lit')});
+ const ipi=(()=>{for(let i=0;i<N;i++)if(X.AD[i]>=0x2627&&X.AD[i]<0x2640&&mem[X.AD[i]]===0x34)return i;return -1})();
+ if(ipi>=0)ev(ipi,'PI: π/2 × 2 sin multiplicar','La tabla de constantes solo tiene π/2. S-PI la apila y suma 1 a su exponente (INC (HL) sobre el primer byte): eso la multiplica por 2 sin hacer ninguna operación.','');
+ const sg=R.seg||{};
+ if(sg.err!==undefined)ev(N-1,'Error '+grReport(sg.err),'La calculadora para con RST 8 y el informe '+grReport(sg.err)+'. La expresión no llega a tener valor.','');
+ else if(sg.res){const b=sg.res;ev(N-1,'Resultado: '+caNum(fpVal(b,0),10),'SCANNING ha terminado y el valor queda en lo alto de la pila de la calculadora: '+caHex(b)+(b[0]===0?' (entero pequeño)':' (coma flotante)')+'. '+(R.printed?'PRINT lo imprimirá (PRINT-FP, con 8 cifras como mucho) como «'+R.printed+'».':''),'')}
+ if(R.trunc)ev(N-1,'Traza cortada','La traza llega al máximo que guarda la página ('+GRCAP.toLocaleString('es-ES')+' instrucciones).','');
+ EV.sort((a,b)=>a.t-b.t||a.i-b.i);
+ const T=R.tEnd||1,NB=500,SEG=[];let j=0;
+ for(let b=0;b<NB;b++){const t1=T*(b+1)/NB,cnt=[0,0,0,0,0,0];let k=0;while(j<N&&Rt[j]<t1){cnt[X.CAT[j]]++;j++;k++}if(!k){if(SEG.length)SEG[SEG.length-1][1]=t1;continue}
+  let best=0;for(const q of [1,2,3,5])if(cnt[q]>cnt[best])best=q;const key=CACAT[best],t0=T*b/NB;
+  if(SEG.length&&SEG[SEG.length-1][2]===key)SEG[SEG.length-1][1]=t1;else SEG.push([t0,t1,key])}
+ const TI=[];let s0=-1;for(let i=0;i<=N;i++){const f=i<N&&X.CAT[i]===5;if(f&&s0<0)s0=i;if(!f&&s0>=0){const a=Rt[s0],b=i<N?Rt[i]:R.tEnd;if(b-a>1500)TI.push([a,b,Math.max(FAST,(b-a)/0.25)]);s0=-1}}
+ const KM=[];L.forEach(l=>{if(l.d===1&&l.v!==0x3B&&l.v!==0x38)KM.push({t:Rt[l.i],c:'#D85A30',title:litName(l.v)[0]})});R.SNUM.forEach(s=>KM.push({t:Rt[s.i],c:'#378ADD',title:'número'}));
+ const ok=sg.err===undefined&&!R.trunc;
+ return{N,E:[],EV,SM:[],DT:[],D:[],BO:[{t:0,c:7}],MS:[],ST:[],TI,done:{t:R.tEnd,ok,err:sg.err!==undefined?grReport(sg.err):''},all:[],ck:0,data:[],SEG,tEnd:R.tEnd,BC:[],YC:[],ints:{space:[],stop:null},DB:[],PIX:[],KM}}
+// ---------- pestaña de la calculadora: dibujo, panel y conversor ----------
+let caLay=null,caSel=-1;
+function caCur(i){const L=CAR.LITS;let lo=0,hi=L.length-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(L[m].i<=i){r=m;lo=m+1}else hi=m-1}return r}
+function caChanged(i){const W=GRR.W,s=new Set();let lo=0,hi=W.n-1,k=-1;while(lo<=hi){const m=(lo+hi)>>1;if(W.i[m]>=i){k=m;hi=m-1}else lo=m+1}if(k<0)return s;for(;k<W.n&&W.i[k]===i;k++)s.add(W.a[k]);return s}
+function caProg(ps){const out=[];if(ps<0)return out;let a=ps;for(let n=0;n<48;n++){const v=GRROM[a]!==undefined&&a<0x4000?GRROM[a]:GR.mem[a],len=litLen(a<0x4000?GRROM:GR.mem,a);out.push({a,v,len});if(v===0x38)break;a+=len}return out}
+function caPath(k){const L=CAR.LITS,out=[];let d=L[k].d;for(let j=k-1;j>=0&&d>1;j--)if(L[j].d===d-1){out.unshift(litName(L[j].v)[0]);d--}return out}
+function caBitsRow(x,y,b,bw,ff,mono,sec){ // 40 bits con colores según el formato
+ const isInt=b[0]===0;let px=x;
+ for(let k=0;k<5;k++){for(let q=7;q>=0;q--){const bit=(b[k]>>q)&1;let col;
+   if(isInt)col=k===1?'rgba(216,90,48,.85)':(k===2||k===3)?'rgba(29,158,117,.85)':'rgba(136,135,128,.6)';
+   else col=k===0?'rgba(55,138,221,.85)':(k===1&&q===7)?'rgba(216,90,48,.85)':'rgba(29,158,117,.85)';
+   cx.fillStyle=bit?col:'rgba(128,128,128,.10)';cx.fillRect(px,y,bw-1,bw*1.3);cx.fillStyle=bit?'#fff':sec;cx.font=Math.max(8,bw*.62)+'px '+mono;cx.textAlign='center';cx.fillText(bit,px+bw/2-.5,y+bw*1.0);px+=bw}px+=bw*.5}
+ return px}
+function drawCA(){const i=idxAt(now),m=grMemTo(i);cx.clearRect(0,0,W,H);
+ const cs=getComputedStyle(document.body),ff=cs.fontFamily,mono=cs.getPropertyValue('--font-mono')||'monospace',Sc=cs.getPropertyValue('--text-secondary')||'#666',Pc=cs.getPropertyValue('--text-primary')||'#222';
+ const pad=8,r=grRec(i),bot=m[0x5C63]|(m[0x5C64]<<8),end=m[0x5C65]|(m[0x5C66]<<8),st=grCalcStack(m),ch=caChanged(i),HL=(r.H<<8)|r.L,DE=(r.D<<8)|r.E;
+ const stripH=Math.min(70,Math.max(56,H*.2)),areaH=H-pad*2-stripH-6;
+ const w1=Math.max(330,W*.42),w2=Math.max(220,W*.3),x1=pad,x2=x1+w1+16,x3=x2+w2+16,w3=W-x3-pad;
+ caLay={rows:[],mems:[]};
+ // 1. pila
+ cx.textAlign='left';cx.fillStyle=Sc;cx.font='12px '+ff;cx.fillText('Pila de la calculadora · STKBOT '+hx4(bot)+' · STKEND '+hx4(end)+' · '+plural(st.length,'valor','valores'),x1,pad+11);
+ const rh=Math.max(17,Math.min(24,(areaH-40)/7)),maxRows=Math.max(1,Math.floor((areaH-34)/rh)),y0=pad+20;
+ cx.font='11px '+ff;cx.fillStyle=Sc;cx.fillText('STKEND → libre',x1+44,y0+rh*.68);if(DE===end||HL===end){cx.fillStyle='#BA7517';cx.fillText((DE===end?'DE':'HL')+' →',x1,y0+rh*.68)}
+ const show=st.slice(-maxRows).reverse();
+ show.forEach((e,k)=>{const y=y0+rh*(k+1),sel=caSel===e.a||(caSel<0&&k===0);caLay.rows.push({y,h:rh,a:e.a});
+  cx.fillStyle=sel?'rgba(55,138,221,.13)':k%2?'rgba(128,128,128,.05)':'rgba(128,128,128,.09)';cx.fillRect(x1+40,y,w1-40,rh-2);
+  const ptr=[];if(HL===e.a)ptr.push('HL');if(DE===e.a)ptr.push('DE');if(ptr.length){cx.fillStyle='#BA7517';cx.font='bold 11px '+ff;cx.textAlign='left';cx.fillText(ptr.join(' ')+' →',x1,y+rh*.68)}
+  cx.font='11px '+mono;cx.fillStyle=Sc;cx.textAlign='left';cx.fillText(hx4(e.a).slice(0,4),x1+46,y+rh*.68);
+  let bx=x1+86;cx.font='12px '+mono;for(let q=0;q<5;q++){const c=ch.has(e.a+q);cx.fillStyle=c?'#D85A30':Pc;if(c){cx.fillStyle='rgba(216,90,48,.18)';cx.fillRect(bx-2,y+1,20,rh-4);cx.fillStyle='#D85A30'}cx.fillText(hx2(e.b[q]).slice(0,2),bx,y+rh*.68);bx+=22}
+  cx.font='12px '+ff;cx.fillStyle=Pc;cx.fillText('= '+caNum(e.v,10)+(e.b[0]===0?'  (entero)':''),bx+6,y+rh*.68);
+  if(k===0){cx.fillStyle=Sc;cx.textAlign='right';cx.font='10px '+ff;cx.fillText('último',x1+w1-4,y+rh*.68)}});
+ if(st.length>maxRows){cx.fillStyle=Sc;cx.font='11px '+ff;cx.textAlign='left';cx.fillText('… y '+(st.length-maxRows)+' más abajo',x1+46,y0+rh*(show.length+1)+rh*.68)}
+ if(!st.length){cx.fillStyle=Sc;cx.font='12px '+ff;cx.textAlign='left';cx.fillText('(vacía)',x1+46,y0+rh*1.68)}
+ // 2. programa de la calculadora
+ const k=caCur(i),L=CAR.LITS,inCalc=k>=0&&(L[k].e===undefined||i<=L[k].e||L.some(l=>l.i<=i&&l.e>=i));
+ cx.textAlign='left';cx.fillStyle=Sc;cx.font='12px '+ff;
+ const act=caAct(i);
+ if(act>=0&&[0x03,0x04,0x05,0x0F].includes(L[act].v)&&GRX.CAT[i]===2&&i>L[act].i+20){cx.textAlign='right';cx.font='11px '+ff;cx.fillStyle='#BA7517';cx.fillText('bytes a medio calcular: la operación trabaja sobre la propia pila',x1+w1,pad+26);cx.textAlign='left'}
+ cx.fillStyle=Sc;cx.font='12px '+ff;
+ if(act<0){cx.fillText('Programa de la calculadora',x2,pad+11);cx.font='12px '+ff;cx.fillText(k<0?'Aún no se ha llamado a la calculadora.':'Ahora no está en la calculadora: es SCANNING.',x2,pad+34)}
+ else{const l=L[act],path=caPath(act);cx.fillText('Programa de la calculadora'+(l.ps>=0?' en '+hx4(l.ps):'')+' · profundidad '+l.d,x2,pad+11);
+  const py0=path.length?pad+46:pad+34;if(path.length){cx.font='11px '+ff;cx.fillStyle=Sc;const t='dentro de '+path.join(' › ');edFit(t,w2,11,ff);cx.fillText(t,x2,pad+27)}
+  const pr=caProg(l.ps),lh=Math.max(15,Math.min(19,(areaH-40)/12)),cur=l.b?(()=>{for(let j=act-1;j>=0;j--)if(L[j].d===l.d&&L[j].a>=0)return L[j].a;return -1})():l.a;
+  let ci=pr.findIndex(p=>p.a===cur);const nshow=Math.max(3,Math.floor((areaH-(py0-pad))/lh)),s0=Math.max(0,Math.min(pr.length-nshow,ci-Math.floor(nshow/2)));
+  pr.slice(s0,s0+nshow).forEach((p,q)=>{const y=py0+q*lh,on=p.a===cur;if(on){cx.fillStyle='rgba(127,119,221,.16)';cx.fillRect(x2,y-lh*.75,w2,lh)}
+   cx.font='11px '+mono;cx.fillStyle=Sc;cx.textAlign='left';cx.fillText(hx4(p.a).slice(0,4),x2+4,y);cx.fillStyle=on?'#7F77DD':Pc;cx.fillText(hx2(p.v).slice(0,2),x2+40,y);
+   let t=litName(p.v)[0];if(p.v===0x34){const tmp=new Uint8Array(5),src=p.a<0x4000?GRROM:GR.mem,b=src[p.a+1];let pp=p.a+2,ex=b&0x3F;if(!ex)ex=src[pp++];tmp[0]=ex+0x50;for(let z2=0;z2<(b>>6)+1;z2++)tmp[1+z2]=src[pp+z2];t+=' '+caNum(fpVal(tmp,0),8)}
+   if(on&&l.b)t+='  → '+litName(l.v)[0]+' (B = '+hx2(l.v)+')';cx.font=(on?'bold ':'')+'12px '+ff;edFit(t,w2-70,12,ff);cx.fillText(t,x2+64,y)})}
+ // 3. memorias
+ const mb=m[0x5C68]|(m[0x5C69]<<8);cx.textAlign='left';cx.fillStyle=Sc;cx.font='12px '+ff;cx.fillText('Memorias (MEM = '+hx4(mb)+') · BREG = '+m[0x5C67],x3,pad+11);
+ const mh=Math.max(16,Math.min(22,(areaH-30)/6.5));
+ for(let q=0;q<6;q++){const a=mb+5*q,b=Array.from(m.slice(a,a+5)),y=pad+22+q*mh,sel=caSel===a;caLay.mems.push({y,h:mh,a});
+  cx.fillStyle=sel?'rgba(55,138,221,.13)':q%2?'rgba(128,128,128,.05)':'rgba(128,128,128,.09)';cx.fillRect(x3,y,w3,mh-2);
+  cx.font='11px '+ff;cx.fillStyle=Sc;cx.fillText('m'+q,x3+4,y+mh*.68);cx.font='11px '+mono;let bx=x3+26;for(let z2=0;z2<5;z2++){const c=ch.has(a+z2);cx.fillStyle=c?'#D85A30':Pc;cx.fillText(hx2(b[z2]).slice(0,2),bx,y+mh*.68);bx+=19}
+  cx.font='11px '+ff;cx.fillStyle=Pc;const t='= '+caNum(fpVal(b,0),8);edFit(t,Math.max(20,x3+w3-bx-4),11,ff);cx.fillText(t,bx+2,y+mh*.68)}
+ // 4. formato del número elegido
+ let sa=caSel,sb=null,lab='';if(sa>=0&&sa>=bot&&sa+5<=end&&(sa-bot)%5===0){sb=Array.from(m.slice(sa,sa+5));lab='valor en '+hx4(sa)}else if(sa>=mb&&sa<mb+30){sb=Array.from(m.slice(sa,sa+5));lab='memoria m'+((sa-mb)/5)}
+ if(!sb&&st.length){const e=st[st.length-1];sb=e.b;lab='último valor'}
+ const sy=H-pad-stripH+4;cx.strokeStyle='rgba(128,128,128,.25)';cx.beginPath();cx.moveTo(pad,sy-6);cx.lineTo(W-pad,sy-6);cx.stroke();
+ if(sb){const bw=Math.max(9,Math.min(15,(W*.55)/43));cx.fillStyle=Sc;cx.font='11px '+ff;cx.textAlign='left';cx.fillText('Formato · '+lab+' (clic en otro valor o memoria para verlo)',pad,sy+6);
+  const ex=caBitsRow(pad,sy+12,sb,bw,ff,mono,Sc);const F=caFmt(sb);cx.textAlign='left';cx.font='12px '+ff;cx.fillStyle=Pc;
+  const txt=sb[0]===0?'entero pequeño: signo '+(sb[1]===0xFF?'−':'+')+' · '+hx2(sb[3]).slice(0,2)+hx2(sb[2]).slice(0,2)+'h · valor '+caNum(fpVal(sb,0),10):'exponente '+hx2(sb[0])+' → 2^'+(sb[0]-128)+' · signo '+(sb[1]&0x80?'−':'+')+' · mantisa '+caNum(((((sb[1]|0x80)<<24)>>>0)+(sb[2]<<16)+(sb[3]<<8)+sb[4])/4294967296,10)+' · valor '+caNum(fpVal(sb,0),10);
+  edFit(txt,W-ex-pad-10,12,ff);cx.fillText(txt,ex+8,sy+12+bw*1.0);
+  cx.font='10px '+ff;cx.fillStyle=Sc;cx.fillText(sb[0]===0?'gris: bytes a 0 · rojo: signo · verde: el número (byte bajo, byte alto)':'azul: exponente + 128 · rojo: signo (en lugar del 1 implícito) · verde: mantisa',pad,sy+12+bw*1.3+13)}
+ updSB(now,now)}
+function caAct(i){const L=CAR.LITS;for(let j=caCur(i);j>=0;j--)if(L[j].i<=i&&L[j].e>=i)return j;return -1}
+function exqCA(i,r,n){let t=exqGR(i,r,n).replace(/ \(Dentro de la calculadora[^)]*\)$/,'');const a=caAct(i);if(a>=0&&i>CAR.LITS[a].i){const l=CAR.LITS[a];t+=' (Literal en curso: '+litName(l.v)[0]+(l.b?', que llegó en B por fp-calc-2':'')+', profundidad '+l.d+'.)'}return t}
+function caClick(px,py){const L=caLay;if(!L)return;for(const r of L.rows.concat(L.mems))if(py>=r.y&&py<r.y+r.h){caSel=caSel===r.a?-1:r.a;draw();return}}
+function panelCA(){
+ const i=idxAt(now),fin=S.done&&now>=S.done.t,r=grRec(i),n=i+1<S.N?grRec(i+1):null;
+ const fast=(play&&af.checked)?tiAt(now):null;if(fast!==lastFast){lastFast=fast;spd()}
+ if(r.pc!==cp){if(cp>=0&&lines[cp])lines[cp].classList.remove('on');lines[r.pc].classList.add('on');cp=r.pc;scrollCode(lines[r.pc])}
+ const ll=GRLITL[i];if(ll!==cpLit){if(cpLit!==0xFFFF&&cpLit>=0&&lines[cpLit])lines[cpLit].classList.remove('lit');if(ll!==0xFFFF&&lines[ll])lines[ll].classList.add('lit');cpLit=ll}
+ renderStack(i);
+ $('ex').textContent=fin?M.fin(S.done):exqCA(i,r,n);
+ renderBits(i,r,!!fin);
+ grRegsInit();const g=grRgE;g.A.textContent=hx2(r.A);g.F.textContent=r.F.toString(2).padStart(8,'0');g.BC.textContent=hx4((r.B<<8)|r.C);g.DE.textContent=hx4((r.D<<8)|r.E);g.HL.textContent=hx4((r.H<<8)|r.L);g.IX.textContent=hx4(r.IX);g.IY.textContent=hx4(r.IY);g.SP.textContent=hx4(r.SP);
+ g["A'"].textContent=hx2(r.A2);g["BC'"].textContent=hx4((r.B2<<8)|r.C2);g["DE'"].textContent=hx4((r.D2<<8)|r.E2);g["HL'"].textContent=hx4((r.H2<<8)|r.L2);g.Z.textContent=r.Z;g.Cy.textContent=r.Cy;
+ g.t.textContent=Math.round(now).toLocaleString('es-ES')+' T · '+fmtT(now);
+ const k=caCur(i),L=CAR.LITS;
+ $('rs1').textContent=k<0?'Aún no se ha usado la calculadora ('+plural(L.length,'literal','literales')+' en total)':'Literal '+(k+1)+' de '+L.length+': '+litName(L[k].v)[0]+' ('+hx2(L[k].v)+(L[k].b?', vía B':'')+') · profundidad '+L[k].d;
+ $('by').textContent=plural(L.length,'literal','literales')+' · '+plural(S.N,'instrucción','instrucciones')+' · '+Math.round(S.tEnd).toLocaleString('es-ES')+' T'+(CAR.printed?' · PRINT imprime «'+CAR.printed+'»':'')+(CAR.trunc?' · traza cortada':'')+(fin?'   · '+M.tag(S.done):'');
+ const ek=evAt(now),hist=[];for(let j=Math.max(0,ek-2);j<ek;j++)hist.push(S.EV[j]);
+ const nh=$('nh');nh.textContent='';hist.forEach(e=>{const p=document.createElement('p');p.className='hi';p.textContent=fmtT(e.t)+' · '+e.title;nh.appendChild(p)});
+ const e=S.EV[ek];const nc=$('nc');nc.textContent='';const b=document.createElement('b');b.textContent=fmtT(e.t)+' · '+e.title+'. ';nc.appendChild(b);nc.appendChild(document.createTextNode(e.text));
+ const nn=$('nn');nn.textContent='';if(e.next){const b2=document.createElement('b');b2.textContent='A continuación: ';nn.appendChild(b2);nn.appendChild(document.createTextNode(e.next))}
+ const ti=tiAt(now);if(ti){const s2=document.createElement('span');s2.textContent=' (Ahora está en una interrupción: '+(af.checked?'al reproducir pasa en avance rápido.)':'activa «Avance rápido» para pasarla deprisa.)');nn.appendChild(s2)}}
+let caGood=null;
+function caRunLine(){const src=$('cal').value.trim().replace(/^PRINT\s+/i,'');let R=caRun(src),msg='';
+ if(R.err){er.textContent=R.err;if(!caGood||caGood===src)return false;msg=R.err+' (Sigue la traza de «'+caGood+'».)';R=caRun(caGood)}else caGood=src;
+ er.textContent=msg;
+ if(cp>=0&&lines[cp])lines[cp].classList.remove('on');cp=-1;cpLit=-1;caSel=-1;
+ S=caBuild(R);P=GRP;buildCode();lastBitsI=-1;now=0;HITS=new Uint32Array(P.length);for(let i=0;i<S.N;i++)HITS[Rpc[i]]++;stkI=-1;
+ BPS.ca=new Set();try{JSON.parse(localStorage.getItem('cab-bp')||'[]').forEach(a=>{const l=GRP.findIndex(p=>p[0]===a);if(l>=0)BPS.ca.add(l)})}catch(e){}BP=BPS.ca;renderBP();buildMap();
+ return !msg}
+function caNextLit(){const i=idxAt(now);for(const l of CAR.LITS)if(l.i>i){goTo(Rt[l.i]);return}note('No hay más literales.')}
+function caSkipLit(){const i=idxAt(now),k=caCur(i),d=k>=0?CAR.LITS[k].d:1;for(const l of CAR.LITS)if(l.i>i&&l.d<=d){goTo(Rt[l.i]);return}note('No hay más literales a esta profundidad.')}
+// conversor de la sección de formato
+function caFmtOut(b,head){const L=caFmt(b);return (head?head+'\n':'')+L.map(([k,v])=>(k?k.padEnd(10):' '.repeat(10))+v).join('\n')}
+function caConv(){const t=$('fxn').value.trim().replace(',','.'),o=$('fxo');const r=caRomFP(t);if(r.err){o.textContent=r.err;return}
+ const v=parseFloat(t),ex=caExact(v),same=ex&&ex.join()===r.b.join();
+ o.textContent=caFmtOut(r.b,'La ROM (DEC-TO-FP) guarda '+t+' así:')+(ex?'\n\n'+(same?'Coincide con el redondeo exacto.':'El redondeo exacto sería '+caHex(ex)+' = '+caNum(fpVal(ex,0),12)+'.\nLa ROM suma la parte decimal cifra a cifra (cada cifra entre 10, 100, 1000…) y se queda un poco corta.'):'\n\nEse número no cabe: el exponente iría más allá de 2^127.');
+ $('fxb').value=caHex(r.b)}
+function caDec(){const o=$('fxo'),h=$('fxb').value.replace(/[^0-9a-f]/gi,'');if(h.length!==10){o.textContent='Escribe 5 bytes en hexadecimal, por ejemplo 81 40 00 00 00.';return}
+ const b=[];for(let k=0;k<5;k++)b.push(parseInt(h.slice(2*k,2*k+2),16));
+ if(b[0]===0&&b[4]!==0||b[0]===0&&b[1]!==0&&b[1]!==0xFF){o.textContent=caFmtOut(b,'Ojo: con el primer byte a 0 la ROM espera un entero pequeño (00, signo 00 o FFh, byte bajo, byte alto, 00).');return}
+ o.textContent=caFmtOut(b,caHex(b)+':')}
 function renderLsa(r){const k=r.n,act=r.md===5;
  for(let p=7;p>=0;p--){const s=spans[7-p];s.textContent=(r.L>>p)&1;s.className=act&&k>=1&&k<=8?(p===k-1?'mk':(p<k-1?'em':'')):''}
  $('lc').textContent=!act?(r.md>5?'(ya no se usa para bits)':'(aún no se usa para bits)'):k===0?'byte que se va a enviar: '+h2(r.L)+'h = %'+b8(r.L):k<=8?'carry = '+r.Cy+': el bit '+(8-k)+' del byte, el que está saliendo · resaltado: marcador':'L = 00h: el marcador ha salido, byte terminado'}
@@ -1806,7 +2143,7 @@ function lb(arr,t,key){let lo=0,hi=arr.length;while(lo<hi){const m=(lo+hi)>>1;co
 function evAt(t){let lo=0,hi=S.EV.length-1,r=0;while(lo<=hi){const m=(lo+hi)>>1;if(S.EV[m].t<=t){r=m;lo=m+1}else hi=m-1}return r}
 function tiAt(t){for(const iv of S.TI)if(t>=iv[0]&&t<iv[1])return iv;return null}
 const STEPS=[];for(let e=-5;e<=1;e++)for(const m of [1,2,5])STEPS.push(m*Math.pow(10,e));
-function draw(){if(MODE==='gr'){drawGR();return}if(MODE==='ed'){drawED();return}
+function draw(){if(MODE==='gr'){drawGR();return}if(MODE==='ed'){drawED();return}if(MODE==='ca'){drawCA();return}
  const Pc=V('--text-primary')||'#222',Sc=V('--text-secondary')||'#777',A=V('--text-accent')||'#378ADD',F=V('--font-sans')||'sans-serif';
  cx.clearRect(0,0,W,H);
  if(tp>tpMax())tp=tpMax();if(tp<1)tp=1;
@@ -1860,7 +2197,7 @@ function draw(){if(MODE==='gr'){drawGR();return}if(MODE==='ed'){drawED();return}
   cx.fillStyle=V('--bg-card')||'#fff';cx.fillRect(lx,yH+4,tw,18);cx.strokeStyle=Sc;cx.globalAlpha=.4;cx.strokeRect(lx+.5,yH+4.5,tw-1,17);cx.globalAlpha=1;cx.fillStyle=Pc;cx.textAlign='left';cx.fillText(lab,lx+5,yH+13)}
  updSB(tL,tR);
 }
-const SEGCOL={pil:'#BA7517',syn:'#D4537E',dat:'#7F77DD',fin:'#7F77DD',bep:'#BA7517',gc:'#378ADD',gk:'#7F77DD',gl:'#D85A30',gp:'#1D9E75',ge:'#BA7517',gi:'#999999',ee:'#378ADD',ew:'#B4B2A9',ek:'#7F77DD',ep:'#1D9E75',eb:'#BA7517'},SEGN={ee:'editor',ew:'bucle de espera (WAIT-KEY)',ek:'interrupción: KEYBOARD',ep:'impresión de la línea (ED-COPY)',eb:'clic (BEEPER)',fin:'último semiciclo',bep:'pitido',gc:'comando',gk:'calculadora',gl:'DRAW-LINE',gp:'PLOT-SUB y PIXEL-ADD',ge:'evaluación de expresiones',gi:'interrupción',sil:'silencio',stp:'casete parado',pil:'tono guía',syn:'sincronismo',dat:'datos: flag + bytes + control'};
+const SEGCOL={pil:'#BA7517',syn:'#D4537E',dat:'#7F77DD',fin:'#7F77DD',bep:'#BA7517',gc:'#378ADD',gk:'#7F77DD',gl:'#D85A30',gp:'#1D9E75',ge:'#BA7517',gi:'#999999',ee:'#378ADD',ew:'#B4B2A9',ek:'#7F77DD',ep:'#1D9E75',eb:'#BA7517',cs:'#378ADD',cd:'#7F77DD',co:'#1D9E75',ci:'#B4B2A9',cx:'#BA7517'},SEGN={cs:'SCANNING',cd:'bucle de la calculadora',co:'operaciones de la calculadora',ci:'interrupción',cx:'otras rutinas',ee:'editor',ew:'bucle de espera (WAIT-KEY)',ek:'interrupción: KEYBOARD',ep:'impresión de la línea (ED-COPY)',eb:'clic (BEEPER)',fin:'último semiciclo',bep:'pitido',gc:'comando',gk:'calculadora',gl:'DRAW-LINE',gp:'PLOT-SUB y PIXEL-ADD',ge:'evaluación de expresiones',gi:'interrupción',sil:'silencio',stp:'casete parado',pil:'tono guía',syn:'sincronismo',dat:'datos: flag + bytes + control'};
 const sb=$('sb'),sbth=$('sbth'),sbmap=$('sbmap'),sbnow=$('sbnow');
 function sbTotal(){return Math.max(endT(),1)}
 function buildMap(){sbmap.textContent='';const T=sbTotal();for(const [a,b,k] of S.SEG){if(a>=T)continue;const d=document.createElement('div');d.style.left=(a/T*100)+'%';d.style.width=(Math.max(k==='sil'?0.15:0.6,(Math.min(b,T)-a)/T*100))+'%';d.style.background=k==='sil'?'var(--border-strong)':k==='stp'?'var(--border)':SEGCOL[k];d.title=SEGN[k];sbmap.appendChild(d)}
@@ -1872,16 +2209,16 @@ function updSB(tL,tR){const T=sbTotal();let l=Math.max(0,tL)/T,r=Math.min(T,tR)/
  if(L!==sbL||Wd!==sbW){sbth.style.left=L+'%';sbth.style.width=Wd+'%';sbL=L;sbW=Wd}if(N!==sbN){sbnow.style.left='calc('+N+'% - 1px)';sbN=N}}
 function seek(t){play=false;setPP();now=Math.max(0,Math.min(t,endT()))}
 let drag=null;
-sb.addEventListener('pointerdown',e=>{const r=sb.getBoundingClientRect(),T=sbTotal();if(MODE==='gr'||MODE==='ed'){seek((e.clientX-r.left)/r.width*T);drag={gr:1};sb.setPointerCapture(e.pointerId);e.preventDefault();return}setFollow(false);if(e.target!==sbth){viewL=clampV((e.clientX-r.left)/r.width*T-W*tp/2)}drag={x:e.clientX,v:viewL,w:r.width,T};sb.setPointerCapture(e.pointerId);e.preventDefault()});
+sb.addEventListener('pointerdown',e=>{const r=sb.getBoundingClientRect(),T=sbTotal();if(MODE==='gr'||MODE==='ed'||MODE==='ca'){seek((e.clientX-r.left)/r.width*T);drag={gr:1};sb.setPointerCapture(e.pointerId);e.preventDefault();return}setFollow(false);if(e.target!==sbth){viewL=clampV((e.clientX-r.left)/r.width*T-W*tp/2)}drag={x:e.clientX,v:viewL,w:r.width,T};sb.setPointerCapture(e.pointerId);e.preventDefault()});
 sb.addEventListener('pointermove',e=>{if(!drag)return;if(drag.gr){const r=sb.getBoundingClientRect();seek((e.clientX-r.left)/r.width*sbTotal());return}const v=drag.v+(e.clientX-drag.x)/drag.w*drag.T,c=clampV(v);viewL=c;if(c!==v){drag.v=c;drag.x=e.clientX}});
 sb.addEventListener('pointerup',()=>{drag=null});sb.addEventListener('pointercancel',()=>{drag=null});
 let ckRows=[],lastCk=-2;
-function buildCk(){if(MODE==='be'||MODE==='gr'||MODE==='ed'){$('ckp').textContent='';ckRows=[];return}const el=$('ckp');el.textContent='';ckRows=[];lastCk=-2;
+function buildCk(){if(MODE==='be'||MODE==='gr'||MODE==='ed'||MODE==='ca'){$('ckp').textContent='';ckRows=[];return}const el=$('ckp');el.textContent='';ckRows=[];lastCk=-2;
  const hdr=document.createElement('div');hdr.textContent=' '.repeat(10)+'binario     hex   H tras el byte';hdr.style.color='var(--text-muted)';el.appendChild(hdr);
  let Hh=0;S.all.forEach((v,i)=>{Hh^=v;const last=i===S.all.length-1;const nm=i===0?'flag':last?'control':'dato '+i;
   const d=document.createElement('div');d.textContent=nm.padEnd(10)+bn(v)+'   '+h2(v)+'h   '+h2(Hh)+'h'+(last?'   ← XOR de flag y datos; H acaba en 00h':'');el.appendChild(d);ckRows.push(d)});
  const f=document.createElement('div');f.style.color='var(--text-muted)';f.style.marginTop='4px';f.textContent='control = '+S.all.slice(0,-1).map(v=>h2(v)+'h').join(' XOR ')+' = '+h2(S.ck)+'h';el.appendChild(f)}
-function updCk(){if(MODE==='be'||MODE==='gr'||MODE==='ed')return;const nb=S.DB?lb(S.DB,now+1e-6):0,started=nb>0||(S.MS.length&&lb(S.MS,now+1e-6,'tc')>0&&rec(idxAt(now)).md===5);
+function updCk(){if(MODE==='be'||MODE==='gr'||MODE==='ed'||MODE==='ca')return;const nb=S.DB?lb(S.DB,now+1e-6):0,started=nb>0||(S.MS.length&&lb(S.MS,now+1e-6,'tc')>0&&rec(idxAt(now)).md===5);
  let cur=started?Math.min(Math.floor(nb/8),ckRows.length):-1;if(S.done&&now>=S.done.t)cur=ckRows.length;
  if(cur===lastCk)return;lastCk=cur;ckRows.forEach((d,i)=>{d.style.color=i===cur?'var(--text-accent)':(i<cur?'var(--text-primary)':'var(--text-muted)');d.style.fontWeight=i===cur?'500':'400'})}
 const BARS={0:{t:'Cronómetro B (silencio: timeout al pasar de FFh a 00h)',s:null},2:{t:'B como contador de DJNZ (espera de 1 s)',s:null},3:{t:'Cronómetro B (tono guía: empieza en 9Ch, válido por encima de C6h)',s:0x9C,th:0xC6,l:'C6h mínimo'},4:{t:'Cronómetro B (semiciclos: empieza en C9h, sincronismo por debajo de D4h)',s:0xC9,th:0xD4,l:'D4h'},5:{t:'Cronómetro B (datos: empieza en B0h/B2h, umbral CBh)',s:0xB0,th:0xCB,l:'CBh umbral'}};
@@ -1890,7 +2227,7 @@ function setBar(md){const b=MODE==='ld'?(BARS[md]||BARS[0]):MODE==='sa'?(BARS_SA
 function scrollCode(el){const top=el.offsetTop,bh=cd.clientHeight;if(top<cd.scrollTop+20||top>cd.scrollTop+bh-40)cd.scrollTop=Math.max(0,top-bh/3)}
 function fmtT(t){return (t/3500000).toLocaleString('es-ES',{minimumFractionDigits:3,maximumFractionDigits:3})+' s'}
 function spd(){const el=$('spv');if(lastFast){el.className='fast';el.textContent='⏩ Avance rápido: '+Math.round(lastFast[2]).toLocaleString('es-ES')+' T/s (fase repetitiva)';return}el.className='';const v=SP[sp.value-1];el.textContent=v>=3500000?'3.500.000 T/s (tiempo real)':v.toLocaleString('es-ES')+' T/s ('+Math.round(3500000/v).toLocaleString('es-ES')+'× más lento que un Spectrum)'}
-function panel(){if(MODE==='gr'){panelGR();return}if(MODE==='ed'){panelED();return}
+function panel(){if(MODE==='gr'){panelGR();return}if(MODE==='ed'){panelED();return}if(MODE==='ca'){panelCA();return}
  const i=idxAt(now),r=rec(i),n=i+1<S.N?rec(i+1):null,fin=S.done&&now>=S.done.t;
  const fast=(play&&af.checked)?tiAt(now):null;if(fast!==lastFast){lastFast=fast;spd()}
  if(r.pc!==cp){if(cp>=0)lines[cp].classList.remove('on');lines[r.pc].classList.add('on');cp=r.pc;scrollCode(lines[r.pc])}
@@ -1932,7 +2269,7 @@ function findPc(pc){const i=idxAt(now);for(let k=i+1;k<S.N;k++)if(Rpc[k]===pc){g
 pp.onclick=()=>{if(!play&&now>=endT())now=0;play=!play;setPP();if(play)note('')};
 $('b0').onclick=()=>goTo(0);$('bsp').onclick=stepB;$('bsn').onclick=stepF;$('bep').onclick=evB;$('ben').onclick=evF;
 function findPcs(a){const i=idxAt(now);for(let k=i+1;k<S.N;k++)if(a.includes(Rpc[k])){goTo(Rt[k]);return}}
-$('bfl').onclick=()=>MODE==='gr'?grNextPix():MODE==='ed'?edNextKey():findPcs(M.fl);$('bbi').onclick=()=>MODE==='gr'?grNextLine():MODE==='ed'?edNextInt():findPcs(M.bi);
+$('bfl').onclick=()=>MODE==='gr'?grNextPix():MODE==='ed'?edNextKey():MODE==='ca'?caNextLit():findPcs(M.fl);$('bbi').onclick=()=>MODE==='gr'?grNextLine():MODE==='ed'?edNextInt():MODE==='ca'?caSkipLit():findPcs(M.bi);
 sp.oninput=spd;af.onchange=()=>{lastFast=null;spd()};hx.oninput=()=>{er.textContent=''};
 /* ---------- Depurador: breakpoints, step in / over / out y pila de llamadas ----------
    La simulación guarda la traza completa, así que todo se resuelve buscando en ella:
@@ -1982,8 +2319,8 @@ function grSegName(i){for(const sg of GRR.segs)if(i>=sg.i0&&i<sg.i1)return sg.cm
 function grCallee(k){const a=GRX.AD[k+1];if(a===0x38&&GRP[Rpc[k]][2]!=='RST 38h')return 'interrupción';const nm=routineOf(a);return nm||hx4(a)}
 function callers(i){const out=[];let d=RDp[i],k=i;while(d>0&&k>0){k--;if(RDp[k]===d-1&&RDp[k+1]===d){out.unshift(k);d--}}return out}
 function renderStack(i){if(i===stkI)return;stkI=i;const el=$('dst');el.textContent='Pila: ';
- const top=document.createElement('span');top.textContent=MODE==='gr'?grSegName(i):MODE==='ed'?'EDITOR':MODE==='sa'&&Rpc[i]>=71?'SA/LD-RET':MODE==='be'&&Rpc[i]<8?'BEEP':M.name;top.style.color='var(--text-primary)';el.appendChild(top);
- callers(i).forEach(k=>{el.appendChild(document.createTextNode(' › '));const s=document.createElement('span');s.className='lk';s.textContent=MODE==='gr'||MODE==='ed'?grCallee(k):P[Rpc[k]][2].slice(5);s.title='Llamada desde '+P[Rpc[k]][0]+' · clic: volver a ese CALL';s.onclick=()=>{goTo(Rt[k]);note('En el CALL de '+P[Rpc[k]][0])};el.appendChild(s)})}
+ const top=document.createElement('span');top.textContent=MODE==='gr'?grSegName(i):MODE==='ed'?'EDITOR':MODE==='ca'?'SCANNING':MODE==='sa'&&Rpc[i]>=71?'SA/LD-RET':MODE==='be'&&Rpc[i]<8?'BEEP':M.name;top.style.color='var(--text-primary)';el.appendChild(top);
+ callers(i).forEach(k=>{el.appendChild(document.createTextNode(' › '));const s=document.createElement('span');s.className='lk';s.textContent=MODE==='gr'||MODE==='ed'||MODE==='ca'?grCallee(k):P[Rpc[k]][2].slice(5);s.title='Llamada desde '+P[Rpc[k]][0]+' · clic: volver a ese CALL';s.onclick=()=>{goTo(Rt[k]);note('En el CALL de '+P[Rpc[k]][0])};el.appendChild(s)})}
 $('dcf').onclick=contF;$('dcb').onclick=contB;$('dsi').onclick=stepIn;$('dso').onclick=stepOver;$('dsu').onclick=stepOut;
 cd.addEventListener('contextmenu',e=>{const ln=e.target.closest('.cl');if(!ln)return;e.preventDefault();const l=lines.indexOf(ln);ctx.textContent='';
  const h=document.createElement('div');h.textContent=P[l][0]+'  '+P[l][2]+' · '+plural(HITS[l],'vez','veces');h.style.cssText='font-size:12px;color:var(--text-muted);padding:4px 10px 2px;font-family:var(--font-mono)';ctx.appendChild(h);
@@ -2008,7 +2345,7 @@ function renderInts(){const el=$('intl');el.textContent='';const items=[];INTS.s
 const ctx=$('ctx');
 function hideCtx(){ctx.style.display='none'}
 function ctxItem(txt,fn){const b=document.createElement('button');b.textContent=txt;b.style.cssText='display:block;width:100%;text-align:left;border:none;border-radius:6px;padding:6px 10px';b.onclick=()=>{hideCtx();fn()};ctx.appendChild(b)}
-cv.addEventListener('contextmenu',e=>{e.preventDefault();if(MODE==='gr'||MODE==='ed')return;const r=cv.getBoundingClientRect(),t=Math.max(0,Math.min(Math.max(endT(),S.tEnd),viewL+(e.clientX-r.left)*tp));ctx.textContent='';
+cv.addEventListener('contextmenu',e=>{e.preventDefault();if(MODE==='gr'||MODE==='ed'||MODE==='ca')return;const r=cv.getBoundingClientRect(),t=Math.max(0,Math.min(Math.max(endT(),S.tEnd),viewL+(e.clientX-r.left)*tp));ctx.textContent='';
  const h=document.createElement('div');h.textContent='En '+(t/3500000).toLocaleString('es-ES',{minimumFractionDigits:4,maximumFractionDigits:4})+' s';h.style.cssText='font-size:12px;color:var(--text-muted);padding:4px 10px 2px';ctx.appendChild(h);
  if(MODE==='be'){const q=document.createElement('div');q.textContent='BEEPER no mira el teclado y trabaja con DI: ni BREAK lo para.';q.style.cssText='font-size:13px;padding:6px 10px;max-width:260px';ctx.appendChild(q)}else{const d=sDur();ctxItem('⌨ Pulsar SPACE aquí ('+d.toLocaleString('es-ES')+' s)',()=>{INTS.space.push({t,dur:d*3500000});INTS.space.sort((a,b)=>a.t-b.t);resim()});
  if(MODE==='ld')ctxItem('⏹ Parar el casete aquí',()=>{INTS.stop=t;resim()});
@@ -2028,7 +2365,7 @@ document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.
  else if(e.key==='F10'||e.code==='KeyO'){e.preventDefault();stepOver()}
  else if((e.key==='F11'&&e.shiftKey)||e.code==='KeyU'){e.preventDefault();stepOut()}
  else if(e.key==='F11'||e.code==='KeyI'){e.preventDefault();stepIn()}});
-const KEEP={ed:{now:0,src:'PLOT 100,100',ints:{space:[],stop:null},sp:8},gr:{now:0,src:'CIRCLE 128,88,40',ints:{space:[],stop:null},sp:8},ld:{now:0,hx:'A5 %00001111',ints:INTS},sa:{now:0,hx:'A5 %00001111',fg:'FF',ints:{space:[],stop:null}},be:{now:0,d:'0,05',t:'0',h:'',n:'',ints:{space:[],stop:null}}};
+const KEEP={ca:{now:0,src:'2+3*4',ints:{space:[],stop:null},sp:8},ed:{now:0,src:'PLOT 100,100',ints:{space:[],stop:null},sp:8},gr:{now:0,src:'CIRCLE 128,88,40',ints:{space:[],stop:null},sp:8},ld:{now:0,hx:'A5 %00001111',ints:INTS},sa:{now:0,hx:'A5 %00001111',fg:'FF',ints:{space:[],stop:null}},be:{now:0,d:'0,05',t:'0',h:'',n:'',ints:{space:[],stop:null}}};
 const pnum=s=>{s=String(s).trim().replace(',','.').replace('−','-');return s===''||isNaN(+s)?NaN:+s};
 function beFromInputs(){const c=beepCalc(pnum($('bxd').value),pnum($('bxt').value));if(typeof c==='string'){er.textContent=c;return null}er.textContent='';$('bxh').value=c.hl;$('bxn').value=c.n;return c}
 let beInfo=null;
@@ -2057,23 +2394,24 @@ function playBeep(){if(!S||!S.E||!S.E.length)return;try{actx=actx||new (window.A
  let k=0,l=0;for(let i=0;i<len;i++){const t=t0+i/sr*3500000;while(k<S.E.length&&S.E[k]<=t){k++;l^=1}d[i]=t>t1?0:(l?0.2:-0.2)}
  const src=actx.createBufferSource();src.buffer=buf;src.connect(actx.destination);src.start()}
 function setMode(m,init){
- if(!init){KEEP[MODE].now=now;KEEP[MODE].ints=INTS;KEEP[MODE].sp=sp.value;if(MODE==='gr'){KEEP.gr.src=$('grl').value}else if(MODE==='ed'){KEEP.ed.src=$('edl').value}else if(MODE==='be'){Object.assign(KEEP.be,{d:$('bxd').value,t:$('bxt').value,h:$('bxh').value,n:$('bxn').value})}else{KEEP[MODE].hx=hx.value;if(MODE==='sa')KEEP.sa.fg=fg.value}}
+ if(!init){KEEP[MODE].now=now;KEEP[MODE].ints=INTS;KEEP[MODE].sp=sp.value;if(MODE==='gr'){KEEP.gr.src=$('grl').value}else if(MODE==='ed'){KEEP.ed.src=$('edl').value}else if(MODE==='ca'){KEEP.ca.src=$('cal').value}else if(MODE==='be'){Object.assign(KEEP.be,{d:$('bxd').value,t:$('bxt').value,h:$('bxh').value,n:$('bxn').value})}else{KEEP[MODE].hx=hx.value;if(MODE==='sa')KEEP.sa.fg=fg.value}}
  if(cp>=0&&lines[cp])lines[cp].classList.remove('on');cp=-1;
  MODE=m;M=CFG[m];P=m==='ld'?P_LD:m==='sa'?P_SA:m==='be'?P_BE:(GRP||P_LD);BP=BPS[m]||(BPS[m]=new Set());if(KEEP[m].sp)sp.value=KEEP[m].sp;else sp.value=5;
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
  [['h1t','h1'],['sub','sub'],['rth','rth'],['fwl','fw'],['byl','byl'],['bmx','bmx']].forEach(([id,k])=>{$(id).textContent=M[k]});
- if(m!=='be'&&m!=='gr'&&m!=='ed')[['hxl','hxl'],['go','go'],['hxh','hxh'],['ckl','ckl'],['ckn','ckn'],['acl','acl'],['ach','ach']].forEach(([id,k])=>{$(id).textContent=M[k]});
+ if(m!=='be'&&m!=='gr'&&m!=='ed'&&m!=='ca')[['hxl','hxl'],['go','go'],['hxh','hxh'],['ckl','ckl'],['ckn','ckn'],['acl','acl'],['ach','ach']].forEach(([id,k])=>{$(id).textContent=M[k]});
  $('bfl').textContent=M.flT[0];$('bfl').title=M.flT[1];$('bbi').textContent=M.biT[0];$('bbi').title=M.biT[1];
- $('fgw').style.display=m==='sa'?'inline-flex':'none';['ld','sa','be','gr','ed'].forEach(x=>{$('lg'+x.toUpperCase()).style.display=m===x?'':'none'});
- $('ioRow').style.display=m==='be'||m==='gr'||m==='ed'?'none':'';$('beRow').style.display=m==='be'?'':'none';$('lsOnly').style.display=m==='be'||m==='gr'||m==='ed'?'none':'';$('bxp').style.display=m==='be'?'':'none';grSetup();
- er.textContent='';INTS=KEEP[m].ints;play=false;setPP();note('');lastFast=null;spd();tp=16;if(m!=='gr'&&m!=='ed')buildCode();
+ $('fgw').style.display=m==='sa'?'inline-flex':'none';['ld','sa','be','gr','ed','ca'].forEach(x=>{$('lg'+x.toUpperCase()).style.display=m===x?'':'none'});
+ $('ioRow').style.display=m==='be'||m==='gr'||m==='ed'||m==='ca'?'none':'';$('beRow').style.display=m==='be'?'':'none';$('lsOnly').style.display=m==='be'||m==='gr'||m==='ed'||m==='ca'?'none':'';$('bxp').style.display=m==='be'?'':'none';grSetup();
+ er.textContent='';INTS=KEEP[m].ints;play=false;setPP();note('');lastFast=null;spd();tp=16;if(m!=='gr'&&m!=='ed'&&m!=='ca')buildCode();
  if(m==='gr'){$('grl').value=KEEP.gr.src;if(!grRunLine()){$('grl').value='CIRCLE 128,88,40';grRunLine()}}
+ else if(m==='ca'){$('cal').value=KEEP.ca.src;if(!caRunLine()){$('cal').value='2+3*4';caRunLine()}if(!$('fxo').textContent)caConv()}
  else if(m==='ed'){$('edl').value=KEEP.ed.src;if(!edRunLine()){$('edl').value='PLOT 100,100';edRunLine()}}
  else if(m==='be'){$('bxd').value=KEEP.be.d;$('bxt').value=KEEP.be.t;if(KEEP.be.h===''){beInfo=beFromInputs()}else{$('bxh').value=KEEP.be.h;$('bxn').value=KEEP.be.n}
   if(bePrepare())BEP={hl:1642,n:13,info:null};bePanel();load([])}
  else{hx.value=KEEP[m].hx;if(m==='sa')fg.value=KEEP.sa.fg;const b=parseBytes(hx.value),fl=m==='sa'?parseFlag(fg.value):0xFF;curFlag=typeof fl==='number'?fl:0xFF;load(typeof b==='string'?[0xA5]:b)}
  now=Math.min(KEEP[m].now,endT());cd.scrollTop=0;
- if(!init){try{history.replaceState(null,'',m==='sa'?'#save':m==='be'?'#beep':m==='gr'?'#graficos':m==='ed'?'#teclado':location.pathname+location.search)}catch(e){}}}
+ if(!init){try{history.replaceState(null,'',m==='sa'?'#save':m==='be'?'#beep':m==='gr'?'#graficos':m==='ed'?'#teclado':m==='ca'?'#calculadora':location.pathname+location.search)}catch(e){}}}
 $('bxd').oninput=$('bxt').oninput=()=>{beInfo=beFromInputs()};
 $('bxh').oninput=$('bxn').oninput=()=>{er.textContent=''};
 $('bxgo').onclick=()=>{const e=bePrepare();if(e){er.textContent=e;return}bePanel();load([]);play=true;setPP()};
@@ -2083,10 +2421,17 @@ $('edgo').onclick=()=>{if(edRunLine()){play=true;setPP()}};
 $('edl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('edgo').click()}});
 $('edex').onchange=()=>{const v=$('edex').value;if(v){$('edl').value=v;$('edex').value='';$('edgo').click()}};
 $('edgx').onclick=()=>{KEEP.gr.src=$('edl').value;KEEP.gr.now=0;setMode('gr');play=true;setPP()};
+$('cago').onclick=()=>{if(caRunLine()){play=true;setPP()}};
+$('cal').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('cago').click()}});
+$('caex').onchange=()=>{const v=$('caex').value;if(v){$('cal').value=v;$('caex').value='';$('cago').click()}};
+$('fxgo').onclick=caConv;$('fxdec').onclick=caDec;
+$('fxn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();caConv()}});
+$('fxb').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();caDec()}});
+document.querySelectorAll('.fxe').forEach(b=>b.onclick=()=>{if(b.dataset.n){$('fxn').value=b.dataset.n;caConv()}else{$('fxb').value=b.dataset.b;caDec()}});
 $('grl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('grgo').click()}});
 $('grex').onchange=()=>{const v=$('grex').value;if(v){$('grl').value=v;$('grex').value='';$('grgo').click()}};
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.m!==MODE)setMode(b.dataset.m)});
-const modeHash=()=>location.hash==='#save'?'sa':location.hash==='#beep'?'be':location.hash==='#graficos'?'gr':location.hash==='#teclado'?'ed':'ld';
+const modeHash=()=>location.hash==='#save'?'sa':location.hash==='#beep'?'be':location.hash==='#graficos'?'gr':location.hash==='#teclado'?'ed':location.hash==='#calculadora'?'ca':'ld';
 window.addEventListener('hashchange',()=>{const m=modeHash();if(m!==MODE)setMode(m)});
 setMode(modeHash(),true);setPP();spd();requestAnimationFrame(frame);
 (function(){const NS='menyiques-ldbytes',K='visitas',el=$('visits');
